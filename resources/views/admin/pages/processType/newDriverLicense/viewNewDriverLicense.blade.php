@@ -51,6 +51,12 @@
 
                     </div>
 
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{route('admin.processNewDriverlicense')}}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
+                    </div>
                 </div>
 
             </div>
@@ -59,7 +65,8 @@
 
         <div class="page-body">
             <div class="container-xl">
-                <div class="row row-deck row-cards">
+                @include('admin.pages.processType.partials.edit')
+                <div class="row row-deck row-cards" data-process-readonly>
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
@@ -111,15 +118,10 @@
                                         </div>
 
                                         <div class="mb-3 col-3">
-                                            <label class="form-label required">Mothermaiden name</label>
+                                            <label class="form-label required">Mother's Maiden Name</label>
                                             <input type="text" class="form-control" autocomplete="off" value="{{ $items->mothermaidenname}}" disabled/>
                                         </div>
 
-                                        <div class="mb-3 col-3">
-                                            <label class="form-label required">Mothermaiden name</label>
-                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->mothermaidenname}}" disabled/>
-                                        </div>
- 
                                         <div class="mb-3 col-3">
                                             <label class="form-label required">Process ID</label>
                                             <input type="text" class="form-control"  autocomplete="off" value="{{ $items->process_id}}" disabled/>
@@ -135,7 +137,7 @@
                                         </div> 
 
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Length of year</label>
+                                            <label class="form-label">Validity (Years)</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->lengthofyear}}" disabled/>
                                         </div> 
 
@@ -143,14 +145,14 @@
                                             <label class="form-label">Date of birth</label>
                                             @php
 
-                                                $date = \Carbon\Carbon::parse($items->created_at);
+                                                $date = \Carbon\Carbon::parse($items->dateofbirth);
 
                                             @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->dateofbirth ? $date->format('F j, Y') : '—' }}" disabled/>
                                         </div> 
 
                                          <div class="mb-3 col-3">
-                                            <label class="form-label">Phonenumber</label>
+                                            <label class="form-label">Phone Number</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->phonenumber}}" disabled/>
                                         </div> 
 
@@ -194,18 +196,14 @@
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->height}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Next of kin name</label>
+                                            <label class="form-label">Next of Kin Name</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->nextofkinname}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Next of kin Phonenumber</label>
+                                            <label class="form-label">Next of Kin Phone Number</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->nextofkinphonenumber}}" disabled/>
                                         </div>
 
-                                        <div class="mb-3 col-3">
-                                            <label class="form-label">Next of kin Phonenumber</label>
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->nextofkinphonenumber}}" disabled/>
-                                        </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Total Amount</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->totalamount}}" disabled/>
@@ -234,15 +232,6 @@
                                         </div>
                                        
     
-                                        <div class="row">
-    
-                                            <div class="mb-3 col-6">
-    
-                                                <a href="{{route('admin.processNewDriverlicense')}}"><button  class="btn btn-primary ms-auto">Back</button></a>    
-    
-                                            </div>
-    
-                                        </div> 
 
                                     </div>
                                 </fieldset>

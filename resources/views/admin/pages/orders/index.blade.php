@@ -64,11 +64,9 @@
                         <label class="form-label">Status</label>
                         <select name="status" class="form-select">
                             <option value="">All Statuses</option>
-                            <option value="0" {{ request('status') == '0' ? 'selected' : '' }}>Submitted</option>
-                            <option value="1" {{ request('status') == '1' ? 'selected' : '' }}>Agent Assigned</option>
-                            <option value="2" {{ request('status') == '2' ? 'selected' : '' }}>Processing</option>
-                            <option value="3" {{ request('status') == '3' ? 'selected' : '' }}>Ready</option>
-                            <option value="4" {{ request('status') == '4' ? 'selected' : '' }}>Delivered</option>
+                            @foreach(\App\Models\ProcessHistory::STATUS_LABELS as $value => $label)
+                                <option value="{{ $value }}" {{ (string) request('status') === (string) $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="col-md-2">
@@ -84,7 +82,7 @@
                         <label class="form-label">User Type</label>
                         <select name="user_type" class="form-select">
                             <option value="">All Types</option>
-                            <option value="consumer" {{ request('user_type') == 'consumer' ? 'selected' : '' }}>Consumer</option>
+                            <option value="user" {{ request('user_type') == 'user' ? 'selected' : '' }}>Customer</option>
                             <option value="agent" {{ request('user_type') == 'agent' ? 'selected' : '' }}>Agent</option>
                         </select>
                     </div>
@@ -126,7 +124,7 @@
                 <table class="table table-vcenter card-table table-striped">
                     <thead>
                         <tr>
-                            <th>S/N ID</th>
+                            <th class="w-1">S/N</th>
                             <th>Order ID</th>
                             <th>Service Type</th>
                             <th>Customer</th>
@@ -139,7 +137,7 @@
                         @forelse($orders as $order)
                         <tr>
                             <td>
-                                <span class="text-muted">#{{ $loop->iteration }}</span>
+                                <span class="text-muted">{{ $orders->firstItem() + $loop->index }}</span>
                             </td>
                             <td>
                                 <span class="text-muted">{{ $order->process_id }}</span>
@@ -153,25 +151,11 @@
                             </td>
                             <td>
                                 {{-- ✅ Map integer status to text label and colour --}}
-                                @switch($order->status)
-                                    @case(0)
-                                        <span class="badge bg-secondary">Submitted</span>
-                                        @break
-                                    @case(1)
-                                        <span class="badge bg-info">Agent Assigned</span>
-                                        @break
-                                    @case(2)
-                                        <span class="badge bg-warning">Processing</span>
-                                        @break
-                                    @case(3)
-                                        <span class="badge bg-primary">Ready</span>
-                                        @break
-                                    @case(4)
-                                        <span class="badge bg-success">Delivered</span>
-                                        @break
-                                    @default
-                                        <span class="badge bg-light text-dark">Unknown</span>
-                                @endswitch
+                                @php
+                                    $statusLabel = \App\Models\ProcessHistory::STATUS_LABELS[(string) $order->status] ?? null;
+                                    $statusBadge = ['0' => 'bg-secondary text-white', '1' => 'bg-warning text-white', '2' => 'bg-info text-white', '3' => 'bg-primary text-white', '4' => 'bg-success text-white'][(string) $order->status] ?? 'bg-light text-dark';
+                                @endphp
+                                <span class="badge {{ $statusBadge }}">{{ $statusLabel ?? 'Unknown' }}</span>
                             </td>
                             <td>
                                 {{ $order->created_at->format('d M Y H:i') }}
@@ -184,7 +168,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="text-center py-4">
+                            <td colspan="7" class="text-center py-4">
                                 <div class="text-muted">No orders found matching your filters</div>
                             </td>
                         </tr>

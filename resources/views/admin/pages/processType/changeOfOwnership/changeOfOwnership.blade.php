@@ -36,10 +36,10 @@
                                         <th>Process ID</th>
                                         <th>Process Type</th>
                                         <th>Vehicle Category</th>
-                                        <th>Vehiclelicense Expiry date</th>
-                                        <th>fullname</th>
-                                        <th>address</th>
-                                        <th>Phonenumber</th>
+                                        <th>Vehicle License Expiry Date</th>
+                                        <th>Full Name</th>
+                                        <th>Address</th>
+                                        <th>Phone Number</th>
                                         <th>Email Address</th>
                                         <th>Gender</th>
                                         <th>Occupation</th>

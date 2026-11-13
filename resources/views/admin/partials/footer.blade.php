@@ -18,3 +18,4 @@
 <!-- Tabler Core -->
 <script src="{{ asset('/assets/dist/js/tabler.min.js')}}" defer></script>
 <script src="{{ asset('/assets/dist/js/demo.min.js')}}" defer></script>
+@include('admin.partials.document-preview')

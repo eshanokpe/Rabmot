@@ -31,16 +31,38 @@ class AddVehicleRenewalController extends Controller
     }
 
     public function postAddVehicleRenewal(Request $request){
-    
+        // Only the Means of ID is required; the other papers and expiry dates are optional.
+        $document = 'nullable|file|mimes:jpeg,jpg,png,pdf,doc,docx|max:5024';
+        $request->validate([
+            'meansofid' => 'required|file|mimes:jpeg,jpg,png,pdf,doc,docx|max:5024',
+            'vehiclelicensepapers' => $document,
+            'insurancepapers' => $document,
+            'roadworthinesspapers' => $document,
+            'hackneypermitpaper' => $document,
+            'proofofownership' => $document,
+            'policecrm' => $document,
+            'vehiclelicenseexpiry' => 'nullable|date',
+            'insuranceexpiry' => 'nullable|date',
+            'roadworthinessexpiry' => 'nullable|date',
+            'hackneypermitexpiry' => 'nullable|date',
+            'statecarriagepermitexpiry' => 'nullable|date',
+            'hackneydutypermitexpiry' => 'nullable|date',
+            'localgovernmentpermitexpiry' => 'nullable|date',
+        ], [
+            'meansofid.required' => 'The Means of ID is required.',
+            'meansofid.mimes' => 'Please upload the Means of ID as an image, PDF or Word document.',
+            'mimes' => 'Please upload an image, PDF or Word document.',
+            'max' => 'Each file must be 5MB or smaller.',
+        ]);
+
         try{
             // Handle file uploads
             $vhdocument = $this->addVehicleRenewalService->handleFileUpload($request, 'vehiclelicensepapers', 'documents/vehiclerenewals');
             $ipdocument = $this->addVehicleRenewalService->handleFileUpload($request, 'insurancepapers', 'documents/vehiclerenewals');
             $rwpdocument = $this->addVehicleRenewalService->handleFileUpload($request, 'roadworthinesspapers', 'documents/vehiclerenewals');
             $hackneypermitpaper = $this->addVehicleRenewalService->handleFileUpload($request, 'hackneypermitpaper', 'documents/vehiclerenewals');
-            $statecarriagepermit = $this->addVehicleRenewalService->handleFileUpload($request, 'statecarriagepermit', 'documents/vehiclerenewals');
-            $midyearpermit = $this->addVehicleRenewalService->handleFileUpload($request, 'midyearpermit', 'documents/vehiclerenewals');
-            $localgovernmentpermit = $this->addVehicleRenewalService->handleFileUpload($request, 'localgovernmentpermit', 'documents/vehiclerenewals');
+            $proofofownership = $this->addVehicleRenewalService->handleFileUpload($request, 'proofofownership', 'documents/vehiclerenewals');
+            $policecrm = $this->addVehicleRenewalService->handleFileUpload($request, 'policecrm', 'documents/vehiclerenewals');
             $moiddocument = $this->addVehicleRenewalService->handleFileUpload($request, 'meansofid', 'documents/vehiclerenewals');
            
             // Save the data
@@ -49,14 +71,15 @@ class AddVehicleRenewalController extends Controller
             $vehiclerenewal->user_id = Auth::user()->id;
             $vehiclerenewal->userType = 'user';
             $vehiclerenewal->user_email= Auth::user()->email;
-            $vehiclerenewal->vehiclelicensepapers = 'vehiclerenewals/'.$vhdocument;
-            $vehiclerenewal->insurancepapers =  'vehiclerenewals/'.$ipdocument;
-            $vehiclerenewal->roadworthinesspapers = 'vehiclerenewals/'.$rwpdocument;
-            $vehiclerenewal->hackneypermitpaper = 'vehiclerenewals/'.$hackneypermitpaper;
-            $vehiclerenewal->statecarriagepermit = 'vehiclerenewals/'.$statecarriagepermit;
-            $vehiclerenewal->midyearpermit = 'vehiclerenewals/'.$midyearpermit;
-            $vehiclerenewal->localgovernmentpermit = 'vehiclerenewals/'.$localgovernmentpermit;
-            $vehiclerenewal->meansofid = 'vehiclerenewals/'.$moiddocument;
+            // Papers that weren't uploaded stay empty (not 'vehiclerenewals/')
+            $stored = fn ($file) => $file ? 'vehiclerenewals/'.$file : null;
+            $vehiclerenewal->vehiclelicensepapers = $stored($vhdocument);
+            $vehiclerenewal->insurancepapers = $stored($ipdocument);
+            $vehiclerenewal->roadworthinesspapers = $stored($rwpdocument);
+            $vehiclerenewal->hackneypermitpaper = $stored($hackneypermitpaper);
+            $vehiclerenewal->proofofownership = $stored($proofofownership);
+            $vehiclerenewal->policecrm = $stored($policecrm);
+            $vehiclerenewal->meansofid = $stored($moiddocument);
             $vehiclerenewal->save();
             \Log::info('Submited successfully.');
             return redirect()->route('home.vehicleRenewalPaper')->withSuccess('New Vehicle Renewal has been successfully created.');

@@ -56,6 +56,7 @@ class Kernel extends HttpKernel
         'auth.agent' => \App\Http\Middleware\AgentAuthenticate::class,
         'auth.admin' => \App\Http\Middleware\AdminAuthenticate::class,
         'super.admin' => \App\Http\Middleware\SuperAdminOnly::class,
+        'document.preview' => \App\Http\Middleware\PreviewableDocument::class,
         'admin.can' => \App\Http\Middleware\AdminPermission::class,
         'auth' => \App\Http\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,

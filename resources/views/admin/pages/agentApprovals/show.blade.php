@@ -101,13 +101,13 @@
                                         <td>
                                             {{ str_replace('_', ' ', ucfirst($item->means_of_identification_type)) }}
                                             &nbsp;
-                                            <a href="{{ route('admin.agentApprovals.download.meansOfId', ['id' => encrypt($item->id)]) }}" class="btn btn-sm btn-primary">Download</a>
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.agentApprovals.download.meansOfId', ['id' => encrypt($item->id)]) }}" data-preview-title="Means of Identification">Preview</button> <a href="{{ route('admin.agentApprovals.download.meansOfId', ['id' => encrypt($item->id)]) }}" class="btn btn-sm btn-primary">Download</a>
                                         </td>
                                     </tr>
                                     <tr>
                                         <th>Passport Photograph</th>
                                         <td>
-                                            <a href="{{ route('admin.agentApprovals.download.passport', ['id' => encrypt($item->id)]) }}" class="btn btn-sm btn-primary">Download</a>
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.agentApprovals.download.passport', ['id' => encrypt($item->id)]) }}" data-preview-title="Passport Photograph">Preview</button> <a href="{{ route('admin.agentApprovals.download.passport', ['id' => encrypt($item->id)]) }}" class="btn btn-sm btn-primary">Download</a>
                                         </td>
                                     </tr>
                                 </table>

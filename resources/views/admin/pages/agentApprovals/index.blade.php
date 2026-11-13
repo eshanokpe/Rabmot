@@ -63,7 +63,7 @@
                                             <th>Action</th>
                                             <th>Status</th>
                                             <th>Username</th>
-                                            <th>Fullname</th>
+                                            <th>Full Name</th>
                                             <th>Email Address</th>
                                             <th>Phone No.</th>
                                             <th>ID Type</th>

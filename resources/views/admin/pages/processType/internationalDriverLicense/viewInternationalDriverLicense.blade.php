@@ -17,6 +17,12 @@
 
                     </div>
 
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{route('admin.processInternationalDriverLicense')}}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
+                    </div>
                 </div>
 
             </div>
@@ -27,7 +33,9 @@
 
             <div class="container-xl">
 
-                <div class="row row-deck row-cards">
+                @include('admin.pages.processType.partials.edit')
+
+                <div class="row row-deck row-cards" data-process-readonly>
 
                     <div class="col-12">
 
@@ -93,7 +101,7 @@
                                         </div>
 
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Length of year</label>
+                                            <label class="form-label">Validity (Years)</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->lengthofyear}} Year" disabled/>
                                         </div>
 
@@ -107,7 +115,7 @@
                                             @php
                                                 $date = \Carbon\Carbon::parse($items->dateofbirth);
                                             @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->dateofbirth ? $date->format('F j, Y') : '—' }}" disabled/>
                                         </div>
 
                                         <div class="mb-3 col-3">
@@ -137,7 +145,7 @@
                                         <!--</div>-->
 
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Phonenumber</label>
+                                            <label class="form-label">Phone Number</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->phonenumber}}" disabled/>
                                         </div>
                                         
@@ -150,15 +158,10 @@
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Passport</label>
                                             <div class="input-group">
-                                                <a href="{{route('internationalDriverlicensepassport.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'international_drivers_licence', 'id' => encrypt($items->id), 'field' => 'passport']) }}" data-preview-title="Passport">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'international_drivers_licence', 'id' => encrypt($items->id), 'field' => 'passport']) }}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row">
-                                        <div class="mb-3 col-6">
-                                            <a href="{{route('admin.processInternationalDriverLicense')}}"><button  class="btn btn-primary ms-auto">Back</button></a>    
-                                        </div>
-                                    </div>                                   
 
                                 </fieldset>
 

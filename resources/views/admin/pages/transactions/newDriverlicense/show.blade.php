@@ -13,6 +13,12 @@
                             View transaction new driver license details
                         </h2>
                     </div>
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{ route('admin.transactions.newDriverLicense') }}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -91,11 +97,6 @@
                                             <input type="text" class="form-control" autocomplete="off"  value="₦{{ number_format($items->amount, 2, '.',',') }}" disabled/>
                                         </div>
                                     </div>
-                                    <div class="row">
-                                        <div class="mb-3 col-6">
-                                            <a href="{{route('admin.transactionVehicleRegistration')}}" class="btn btn-primary ms-auto">Back</a>    
-                                        </div>
-                                    </div>                                   
                                 </fieldset>
                             </div>
                         </div>

@@ -22,6 +22,12 @@
                         </h2>
                     </div>
 
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{route('admin.changeOfOwnership')}}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
+                    </div>
                 </div>
 
             </div>
@@ -157,7 +163,7 @@
                                         </div>
 
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Owner Fullname</label>
+                                            <label class="form-label">Owner Full Name</label>
                                             <div style="font-weight:bold">{{ $items->ownerfullname }}</div>
                                             <input type="text" name="ownerfullname" class="form-control" autocomplete="off" value="{{ $items->ownerfullname}}" />
                                         </div>
@@ -274,7 +280,7 @@
                                             <label class="form-label">Vehicle License Document</label>
 
                                             <div class="input-group">
-                                                <a href="{{route('changeOfOwnership.vehicle.license.download', ['id' => encrypt($items->id) ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{route('changeOfOwnership.vehicle.license.download', ['id' => encrypt($items->id) ])}}" data-preview-title="Vehicle License Document">Preview</button><a href="{{route('changeOfOwnership.vehicle.license.download', ['id' => encrypt($items->id) ])}}" class="btn btn-primary">Download</a>
                                             </div>
 
                                         </div>
@@ -284,7 +290,7 @@
                                             <label class="form-label">Proof of Ownership Document</label>
 
                                             <div class="input-group">
-                                                <a href="{{route('changeOfOwnership.proof.download', ['id' => encrypt($items->id) ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{route('changeOfOwnership.proof.download', ['id' => encrypt($items->id) ])}}" data-preview-title="Proof of Ownership Document">Preview</button><a href="{{route('changeOfOwnership.proof.download', ['id' => encrypt($items->id) ])}}" class="btn btn-primary">Download</a>
                                             </div>
 
                                         </div>
@@ -294,7 +300,7 @@
                                             <label class="form-label">Agreements Document</label>
 
                                             <div class="input-group">
-                                                <a href="{{route('changeOfOwnership.agreements.download', ['id' => encrypt($items->id)])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{route('changeOfOwnership.agreements.download', ['id' => encrypt($items->id)])}}" data-preview-title="Agreements Document">Preview</button><a href="{{route('changeOfOwnership.agreements.download', ['id' => encrypt($items->id)])}}" class="btn btn-primary">Download</a>
                                             </div>
 
                                         </div>
@@ -304,7 +310,7 @@
                                             <label class="form-label">Means of ID Document</label>
 
                                             <div class="input-group">
-                                                <a href="{{route('changeOfOwnership.means.of.id.download', ['id' => encrypt($items->id) ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{route('changeOfOwnership.means.of.id.download', ['id' => encrypt($items->id) ])}}" data-preview-title="Means of ID Document">Preview</button><a href="{{route('changeOfOwnership.means.of.id.download', ['id' => encrypt($items->id) ])}}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
                                     </div>
@@ -313,9 +319,6 @@
                                     </div>
                                 </form>
 
-                                <div class="mb-3 col-6">
-                                    <a href="{{route('admin.changeOfOwnership')}}"><button  class="btn btn-primary ms-auto">Back</button></a>    
-                                </div>
 
                             </div>
 

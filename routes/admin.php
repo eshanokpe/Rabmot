@@ -55,6 +55,8 @@ Route::prefix('admin')->group(function () {
 
         // Process Type
         Route::get('/process-type', [AdminProcessTypeController::class, 'documents'])->name('admin.processtype.index')->middleware('admin.can:view-orders');
+        Route::post('/process-type/{service}/{id}/update', [AdminProcessTypeController::class, 'updateRecord'])->name('admin.processtype.update')->middleware('admin.can:manage-orders');
+        Route::get('/process-type/{service}/{id}/document/{field}', [AdminProcessTypeController::class, 'downloadRecordFile'])->name('admin.processtype.document')->middleware('admin.can:manage-orders')->middleware('document.preview');
         Route::get('/vehicle/paper-renewal', [AdminProcessTypeController::class, 'processVehiclePaperRenewal'])->name('admin.processVehiclePaperRenewal')->middleware('admin.can:view-orders');
         Route::get('/vehicle/paper-renewal/view/{id}', [AdminProcessTypeController::class, 'viewVehiclePaperRenewal'])->name('admin.viewVehiclePaperRenewal')->middleware('admin.can:view-orders');
 
@@ -64,36 +66,31 @@ Route::prefix('admin')->group(function () {
         Route::get('/ownership/change', [AdminProcessTypeController::class, 'processChangeOfOwnership'])->name('admin.processChangeOfOwnership')->middleware('admin.can:view-orders');
         Route::get('/ownership/change/view/{id}', [AdminProcessTypeController::class, 'viewChangeOfOwnership'])->name('admin.viewChangeOfOwnership')->middleware('admin.can:view-orders');
 
-        Route::get('/ownership/license-paper/download/{id}', [AdminProcessTypeController::class, 'downloadChangeOfOwnershipLicensePaper'])->name('changeOfOwnershipLicensePaper.download')->middleware('admin.can:manage-orders');
-        Route::get('/ownership/proof/download/{id}', [AdminProcessTypeController::class, 'downloadChangeOfOwnershipProof'])->name('changeOfOwnershipProof.download')->middleware('admin.can:manage-orders');
-        Route::get('/ownership/agreement/download/{id}', [AdminProcessTypeController::class, 'downloadChangeOfOwnershipAgreement'])->name('changeOfOwnershipAgreement.download')->middleware('admin.can:manage-orders');
-        Route::get('/ownership/means-of-id/download/{id}', [AdminProcessTypeController::class, 'downloadChangeOfOwnershipMeansOfId'])->name('changeOfOwnershipMeansOfId.download')->middleware('admin.can:manage-orders');
+        Route::get('/ownership/license-paper/download/{id}', [AdminProcessTypeController::class, 'downloadChangeOfOwnershipLicensePaper'])->name('changeOfOwnershipLicensePaper.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
+        Route::get('/ownership/proof/download/{id}', [AdminProcessTypeController::class, 'downloadChangeOfOwnershipProof'])->name('changeOfOwnershipProof.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
+        Route::get('/ownership/agreement/download/{id}', [AdminProcessTypeController::class, 'downloadChangeOfOwnershipAgreement'])->name('changeOfOwnershipAgreement.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
+        Route::get('/ownership/means-of-id/download/{id}', [AdminProcessTypeController::class, 'downloadChangeOfOwnershipMeansOfId'])->name('changeOfOwnershipMeansOfId.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
 
         Route::get('/new/driver/license', [AdminProcessTypeController::class, 'processNewDriverLicense'])->name('admin.processNewDriverlicense')->middleware('admin.can:view-orders');
         Route::get('/newdriver/license/view/{id}', [AdminProcessTypeController::class, 'viewNewDriverLicense'])->name('admin.viewNewDriverLicense')->middleware('admin.can:view-orders');
-        Route::get('/newdriver-licenseRenewal/download/{id}', [AdminProcessTypeController::class, 'downloadnewDriverLicensedocument'])->name('newDriverlicensedocument.download')->middleware('admin.can:manage-orders');
+        Route::get('/newdriver-licenseRenewal/download/{id}', [AdminProcessTypeController::class, 'downloadnewDriverLicensedocument'])->name('newDriverlicensedocument.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
 
         Route::get('/newdriver/license-renewal', [AdminProcessTypeController::class, 'processnewDriverlicenseRenewal'])->name('admin.processNewDriverLicenseRenewal')->middleware('admin.can:view-orders');
         Route::get('/newdriver/license-renewal/view/{id}', [AdminProcessTypeController::class, 'viewnewdriverlicenseRenewal'])->name('admin.viewNewDriverLicenseRenewal')->middleware('admin.can:view-orders');
-        Route::get('/driver/license-renewal/download/{id}', [AdminProcessTypeController::class, 'downloadnewDriverlicenseRenewaldocument'])->name('newDriverlicenseRenewaldocument.download')->middleware('admin.can:manage-orders');
+        Route::get('/driver/license-renewal/download/{id}', [AdminProcessTypeController::class, 'downloadnewDriverlicenseRenewaldocument'])->name('newDriverlicenseRenewaldocument.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
 
         Route::get('/international-driver-license', [AdminProcessTypeController::class, 'processInternationalDriverLicense'])->name('admin.processInternationalDriverLicense')->middleware('admin.can:view-orders');
         Route::get('/international-driver-license/view/{id}', [AdminProcessTypeController::class, 'viewInternationalDriverLicense'])->name('admin.viewInternationalDriverlicense')->middleware('admin.can:view-orders');
-        Route::get('/international-driver-license-passport/download/{id}', [AdminProcessTypeController::class, 'downloadInternationalDriverLicensePassPort'])->name('internationalDriverlicensepassport.download')->middleware('admin.can:manage-orders');
+        Route::get('/international-driver-license-passport/download/{id}', [AdminProcessTypeController::class, 'downloadInternationalDriverLicensePassPort'])->name('internationalDriverlicensepassport.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
 
         Route::get('/dealer/plateNumber', [AdminProcessTypeController::class, 'processDealerPlateNumber'])->name('admin.processDealerPlateNumber')->middleware('admin.can:view-orders');
         Route::get('/viewplateNumber/{id}', [AdminProcessTypeController::class, 'viewDealerPlateNumber'])->name('admin.viewplateNumber')->middleware('admin.can:view-orders');
-        Route::get('/download/plateNumberpassportpassport/{id}', [AdminProcessTypeController::class, 'downloadPlateNumberPassPort'])->name('plateNumberpassport.download')->middleware('admin.can:manage-orders');
-        Route::get('/download/plateNumbercertificate/{id}', [AdminProcessTypeController::class, 'downloadPlateNumberCertificate'])->name('plateNumbercertificate.download')->middleware('admin.can:manage-orders');
-        Route::get('/download/plateNumbercompanyLetterhead/{id}', [AdminProcessTypeController::class, 'downloadPlateNumberCompanyLetterhead'])->name('plateNumbercompanyLetterhead.download')->middleware('admin.can:manage-orders');
+        Route::get('/download/plateNumberpassportpassport/{id}', [AdminProcessTypeController::class, 'downloadPlateNumberPassPort'])->name('plateNumberpassport.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
+        Route::get('/download/plateNumbercertificate/{id}', [AdminProcessTypeController::class, 'downloadPlateNumberCertificate'])->name('plateNumbercertificate.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
+        Route::get('/download/plateNumbercompanyLetterhead/{id}', [AdminProcessTypeController::class, 'downloadPlateNumberCompanyLetterhead'])->name('plateNumbercompanyLetterhead.download')->middleware('admin.can:manage-orders')->middleware('document.preview');
 
         Route::get('/otherPermit', [AdminProcessTypeController::class, 'processOtherPermit'])->name('admin.processOtherPermit')->middleware('admin.can:view-orders');
         Route::get('/viewotherPermit/{id}', [AdminProcessTypeController::class, 'viewOtherPermit'])->name('admin.viewOtherPermit')->middleware('admin.can:view-orders');
-        Route::get('/download/otherpermitpassport/{id}', [AdminProcessTypeController::class, 'downloadotherpermitpassport'])->name('otherpermitpassport.download')->middleware('admin.can:manage-orders');
-        Route::get('/download/otherpermitmeansofID/{id}', [AdminProcessTypeController::class, 'downloadotherpermitmeansofID'])->name('otherpermitmeansofID.download')->middleware('admin.can:manage-orders');
-        Route::get('/download/otherpermitpictureoftheVehicleLicense/{id}', [AdminProcessTypeController::class, 'downloadotherpermitpictureoftheVehicleLicense'])->name('otherpermitpictureoftheVehicleLicense.download')->middleware('admin.can:manage-orders');
-        Route::get('/download/otherpermitaffidavit/{id}', [AdminProcessTypeController::class, 'downloadotherpermitaffidavit'])->name('otherpermitaffidavit.download')->middleware('admin.can:manage-orders');
-        Route::get('/download/otherpermitpolicereport/{id}', [AdminProcessTypeController::class, 'downloadotherpermitpolicereport'])->name('otherpermitpolicereport.download')->middleware('admin.can:manage-orders');
         Route::put('/update/deliveryinprogress/paper/{id}', [AdminDashboardController::class, 'updatedeliveryinprogressStatus'])->name('admin.update-deliveryinprogress-status')->middleware('admin.can:manage-orders');
 
         // Vehicles: one Client Vehicles table across all added-vehicle services
@@ -108,31 +105,33 @@ Route::prefix('admin')->group(function () {
         Route::get('/document-expiry', [DocumentExpiryController::class, 'index'])->name('admin.documentExpiry.index')->middleware('admin.can:view-vehicles');
         Route::post('/document-expiry/reminder', [DocumentExpiryController::class, 'sendReminder'])->name('admin.documentExpiry.reminder')->middleware('admin.can:manage-vehicles');
 
-        Route::get('/vehicle-license-papers/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleLicensePapers'])->name('vehicle.license.papers.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/vehicle-insurance-papers/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleInsurancePapers'])->name('vehicle.insurance.papers.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/vehicle-roadworthiness/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleRoadworthiness'])->name('vehicle.roadworthiness.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/vehicle-hackney-permit/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleHackneyPermit'])->name('vehicle.hackney.permit.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/vehicle-state-carriage-permit/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleStateCarriagePermit'])->name('vehicle.state.carriage.permit.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/vehicle-local-government-permit/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleLocalGovernmentPermit'])->name('vehicle.local.government.permit.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/vehicle-midyear-permit/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleMidyearPermit'])->name('vehicle.midyear.permit.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/vehicle-means-of-id/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleMeansOfId'])->name('vehicle.means.of.id.download')->middleware('admin.can:manage-vehicles');
+        Route::get('/vehicle-license-papers/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleLicensePapers'])->name('vehicle.license.papers.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-insurance-papers/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleInsurancePapers'])->name('vehicle.insurance.papers.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-roadworthiness/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleRoadworthiness'])->name('vehicle.roadworthiness.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-hackney-permit/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleHackneyPermit'])->name('vehicle.hackney.permit.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-state-carriage-permit/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleStateCarriagePermit'])->name('vehicle.state.carriage.permit.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-local-government-permit/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleLocalGovernmentPermit'])->name('vehicle.local.government.permit.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-midyear-permit/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleMidyearPermit'])->name('vehicle.midyear.permit.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-means-of-id/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleMeansOfId'])->name('vehicle.means.of.id.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-proof-of-ownership/download/{id}', [AdminAddedVehicleController::class, 'downloadVehicleProofOfOwnership'])->name('vehicle.proof.of.ownership.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-police-crm/download/{id}', [AdminAddedVehicleController::class, 'downloadVehiclePoliceCrm'])->name('vehicle.police.crm.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
 
         // Get new vehicle registration
         Route::get('/vehicle-registrations/new', [AdminAddedVehicleController::class, 'showAddNewVehicleRegistration'])->name('admin.vehicle.registrations.new')->middleware('admin.can:view-vehicles');
         Route::get('/vehicle-registrations/{id}', [AdminAddedVehicleController::class, 'showAddNewVehicleRegistrationDetails'])->name('admin.vehicle.registrations.view')->middleware('admin.can:view-vehicles');
         Route::put('/vehicle-registrations/{id}', [AdminAddedVehicleController::class, 'updateVehicleRegistration'])->name('admin.vehicle.registration.update')->middleware('admin.can:manage-vehicles');
-        Route::get('/vehicle-registrations/download/custom-paper/{id}', [AdminAddedVehicleController::class, 'downloadVehicleRegistrationCustomPaper'])->name('vehicle.registration.custom.paper.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/vehicle-registrations/download/means-of-id/{id}', [AdminAddedVehicleController::class, 'downloadVehicleRegistrationMeansOfId'])->name('vehicle.registration.means.of.id.download')->middleware('admin.can:manage-vehicles');
+        Route::get('/vehicle-registrations/download/custom-paper/{id}', [AdminAddedVehicleController::class, 'downloadVehicleRegistrationCustomPaper'])->name('vehicle.registration.custom.paper.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/vehicle-registrations/download/means-of-id/{id}', [AdminAddedVehicleController::class, 'downloadVehicleRegistrationMeansOfId'])->name('vehicle.registration.means.of.id.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
 
         // Get add change of ownership
         Route::get('/change-of-ownership', [AdminAddedVehicleController::class, 'showAddChangeOfOwnership'])->name('admin.changeOfOwnership')->middleware('admin.can:view-vehicles');
         Route::get('/change-of-ownership/{id}', [AdminAddedVehicleController::class, 'viewAddChangeOfOwnership'])->name('admin.changeOfOwnership.view')->middleware('admin.can:view-vehicles');
         Route::put('/change-of-ownership/{id}', [AdminAddedVehicleController::class, 'updateChangeOfOwnership'])->name('admin.vehicle.changeOfOwnership.update')->middleware('admin.can:manage-vehicles');
 
-        Route::get('/change-of-ownership/download/vehicle-license/{id}', [AdminAddedVehicleController::class, 'downloadChangeOfOwnershipVehicleLicense'])->name('changeOfOwnership.vehicle.license.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/change-of-ownership/download/proof-of-ownership/{id}', [AdminAddedVehicleController::class, 'downloadChangeOfOwnershipProofOfOwnership'])->name('changeOfOwnership.proof.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/change-of-ownership/download/agreements/{id}', [AdminAddedVehicleController::class, 'downloadChangeOfOwnershipAgreements'])->name('changeOfOwnership.agreements.download')->middleware('admin.can:manage-vehicles');
-        Route::get('/change-of-ownership/download/means-of-id/{id}', [AdminAddedVehicleController::class, 'downloadChangeOfOwnershipMeansOfID'])->name('changeOfOwnership.means.of.id.download')->middleware('admin.can:manage-vehicles');
+        Route::get('/change-of-ownership/download/vehicle-license/{id}', [AdminAddedVehicleController::class, 'downloadChangeOfOwnershipVehicleLicense'])->name('changeOfOwnership.vehicle.license.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/change-of-ownership/download/proof-of-ownership/{id}', [AdminAddedVehicleController::class, 'downloadChangeOfOwnershipProofOfOwnership'])->name('changeOfOwnership.proof.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/change-of-ownership/download/agreements/{id}', [AdminAddedVehicleController::class, 'downloadChangeOfOwnershipAgreements'])->name('changeOfOwnership.agreements.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
+        Route::get('/change-of-ownership/download/means-of-id/{id}', [AdminAddedVehicleController::class, 'downloadChangeOfOwnershipMeansOfID'])->name('changeOfOwnership.means.of.id.download')->middleware('admin.can:manage-vehicles')->middleware('document.preview');
 
         // Add Vehicle Renewal
         Route::get('/vehicle-renewal/add', [AdminAddVehicleController::class, 'addVehicleRenewal'])->name('admin.vehicle.renewal.add')->middleware('admin.can:view-vehicles');
@@ -280,8 +279,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/agent-approvals/{id}', [AdminAgentApprovalController::class, 'show'])->name('admin.agentApprovals.show')->middleware('admin.can:view-agents');
         Route::put('/agent-approvals/{id}/approve', [AdminAgentApprovalController::class, 'approve'])->name('admin.agentApprovals.approve')->middleware('admin.can:manage-agents');
         Route::put('/agent-approvals/{id}/reject', [AdminAgentApprovalController::class, 'reject'])->name('admin.agentApprovals.reject')->middleware('admin.can:manage-agents');
-        Route::get('/agent-approvals/{id}/download/means-of-id', [AdminAgentApprovalController::class, 'downloadMeansOfIdentification'])->name('admin.agentApprovals.download.meansOfId')->middleware('admin.can:manage-agents');
-        Route::get('/agent-approvals/{id}/download/passport', [AdminAgentApprovalController::class, 'downloadPassportPhotograph'])->name('admin.agentApprovals.download.passport')->middleware('admin.can:manage-agents');
+        Route::get('/agent-approvals/{id}/download/means-of-id', [AdminAgentApprovalController::class, 'downloadMeansOfIdentification'])->name('admin.agentApprovals.download.meansOfId')->middleware('admin.can:manage-agents')->middleware('document.preview');
+        Route::get('/agent-approvals/{id}/download/passport', [AdminAgentApprovalController::class, 'downloadPassportPhotograph'])->name('admin.agentApprovals.download.passport')->middleware('admin.can:manage-agents')->middleware('document.preview');
 
         Route::get('/notificationslist', [NotificationController::class, 'index'])->name('admin.notificationList');
         Route::get('/notifications', [NotificationController::class, 'getNotifications'])->name('admin.getNotifications');

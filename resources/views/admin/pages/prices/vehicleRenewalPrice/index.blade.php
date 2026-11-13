@@ -79,8 +79,8 @@
                                         </th>
                                         <th>Action</th>
                                         <th>State</th>
-                                        <th>vehicle Type</th>
-                                        <th>vehicle License</th>
+                                        <th>Vehicle Type</th>
+                                        <th>Vehicle License</th>
                                         <th>Round Worthness</th>
                                         <th>Third Party Insurance</th>
                                         <th>Proof Of Ownership</th>

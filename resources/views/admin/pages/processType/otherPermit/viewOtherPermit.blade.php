@@ -18,6 +18,12 @@
 
                     </div>
 
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{route('admin.processOtherPermit')}}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
+                    </div>
                 </div>
 
             </div>
@@ -28,7 +34,9 @@
 
             <div class="container-xl">
 
-                <div class="row row-deck row-cards">
+                @include('admin.pages.processType.partials.edit')
+
+                <div class="row row-deck row-cards" data-process-readonly>
 
                     <div class="col-12">
 
@@ -94,13 +102,13 @@
 
                                             <label class="form-label">Permit Type</label>
 
-                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->permitInfo->name}}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->permitInfo?->name ?? $items->permittype}}" disabled/>
 
                                         </div>
 
                                         <div class="mb-3 col-3">
 
-                                            <label class="form-label">Firstname</label>
+                                            <label class="form-label">First Name</label>
 
                                             <input type="text" class="form-control" autocomplete="off" value="{{ $items->firstname}}" disabled/>
 
@@ -108,7 +116,7 @@
 
                                         <div class="mb-3 col-3">
 
-                                            <label class="form-label">Middlename</label>
+                                            <label class="form-label">Middle Name</label>
 
                                             <input type="text" class="form-control" autocomplete="off" value="{{ $items->middlename}}" disabled/>
 
@@ -116,7 +124,7 @@
 
                                         <div class="mb-3 col-3">
 
-                                            <label class="form-label">Lastname</label>
+                                            <label class="form-label">Last Name</label>
 
                                             <input type="text" class="form-control" autocomplete="off" value="{{ $items->lastname}}" disabled/>
 
@@ -124,7 +132,7 @@
 
                                         <div class="mb-3 col-3">
 
-                                            <label class="form-label">Mothermaiden Name</label>
+                                            <label class="form-label">Mother's Maiden Name</label>
 
                                             <input type="text" class="form-control" autocomplete="off" value="{{ $items->mothermaidenname}}" disabled />
 
@@ -148,7 +156,7 @@
 
                                         <div class="mb-3 col-3">
 
-                                            <label class="form-label">Maritalstatus</label>
+                                            <label class="form-label">Marital Status</label>
 
                                             <input type="text" class="form-control" autocomplete="off" value="{{ $items->maritalstatus}}" disabled/>
 
@@ -168,11 +176,11 @@
 
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Local govt. Place of birth</label>
+                                            <label class="form-label">Local Govt. Place of Birth</label>
                                             @php
                                                 $date = \Carbon\Carbon::parse($items->localgovtplaceofbirth);
                                             @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->localgovtplaceofbirth ? $date->format('F j, Y') : '—' }}" disabled/>
                                         </div>
 
                                         <div class="mb-3 col-3">
@@ -182,13 +190,13 @@
                                                 $date = \Carbon\Carbon::parse($items->dateofbirth);
                                             @endphp
 
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->dateofbirth ? $date->format('F j, Y') : '—' }}" disabled/>
 
                                         </div>
 
                                         <div class="mb-3 col-3">
 
-                                            <label class="form-label">Phonenumber</label>
+                                            <label class="form-label">Phone Number</label>
 
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->phonenumber}}" disabled/>
 
@@ -203,11 +211,11 @@
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->height}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Next of kin Name</label>
+                                            <label class="form-label">Next of Kin Name</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->nextofkinname}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Next of kin Phonenumber</label>
+                                            <label class="form-label">Next of Kin Phone Number</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->nextofkinphonenumber}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
@@ -227,7 +235,7 @@
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->vehicle_model}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Reg number</label>
+                                            <label class="form-label">Registration Number</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->reg_number}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
@@ -235,31 +243,23 @@
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->purpose}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Length of years</label>
+                                            <label class="form-label">Validity (Years)</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->lengthofyears}} Year" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Name on driver</label>
+                                            <label class="form-label">Name on Driver's License</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->nameondriver}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Driver license number</label>
+                                            <label class="form-label">Driver's License Number</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->driverlicensenumber}}" disabled/>
-                                        </div>
-                                        <div class="mb-3 col-3">
-                                            <label class="form-label">Next of kin</label>
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->nextofkin}}" disabled/>
-                                        </div>
-                                        <div class="mb-3 col-3">
-                                            <label class="form-label">Next of kin Phone number</label>
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->nextofkinphone_no}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Class of License</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->classoflicense}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Reason for</label>
+                                            <label class="form-label">Reason</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->reasonfor}}" disabled/>
                                         </div>
 
@@ -267,9 +267,9 @@
                                     </div>
                                     <div class="row">
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">passport</label>
+                                            <label class="form-label">Passport</label>
                                             <div class="input-group">
-                                                <a href="{{route('otherpermitpassport.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'passport']) }}" data-preview-title="Passport">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'passport']) }}" class="btn btn-primary">Download</a>
                                             </div>
 
                                         </div>
@@ -277,36 +277,28 @@
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Means of ID Document</label>
                                             <div class="input-group">
-                                                <a href="{{route('otherpermitmeansofID.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'meansofID']) }}" data-preview-title="Means of ID Document">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'meansofID']) }}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
 
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Picture of the Vehicle License</label>
                                             <div class="input-group">
-                                                <a href="{{route('otherpermitpictureoftheVehicleLicense.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'pictureoftheVehicleLicense']) }}" data-preview-title="Picture of the Vehicle License">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'pictureoftheVehicleLicense']) }}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Affidavit</label>
                                             <div class="input-group">
-                                                <a href="{{route('otherpermitaffidavit.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'affidavit']) }}" data-preview-title="Affidavit">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'affidavit']) }}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Police Report</label>
                                             <div class="input-group">
-                                                <a href="{{route('otherpermitpolicereport.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'policereport']) }}" data-preview-title="Police Report">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'other_permits', 'id' => encrypt($items->id), 'field' => 'policereport']) }}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="mb-3 col-6">
-
-                                            <a href="{{route('admin.processOtherPermit')}}"><button  class="btn btn-primary ms-auto">Back</button></a>    
-
-                                        </div>
-
                                     </div>
                                     
 

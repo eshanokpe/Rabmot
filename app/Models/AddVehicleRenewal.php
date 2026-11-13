@@ -44,6 +44,8 @@ class AddVehicleRenewal extends Model
         'statecarriagepermit', 
         'localgovernmentpermit',
         'midyearpermit', 
+        'proofofownership',
+        'policecrm',
         'meansofid',
     ];
 

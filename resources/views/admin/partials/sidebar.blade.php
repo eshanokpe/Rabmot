@@ -139,7 +139,7 @@
                         @endif
                         @if(Auth::guard('admin')->user()->hasPermission('view-pricing'))
                         <a class="dropdown-item {{ request()->routeIs('admin.vehicleRenewalPrice.index') ? 'active' : '' }}" href="{{ route('admin.vehicleRenewalPrice.index') }}" @if(request()->routeIs('admin.vehicleRenewalPrice.index')) aria-current="page" @endif>
-                            Vechicle Renewal Price
+                            Vehicle Renewal Price
                         </a>
                         <a class="dropdown-item {{ request()->routeIs('admin.vehicleRegistrationPrice.index') ? 'active' : '' }}" href="{{ route('admin.vehicleRegistrationPrice.index')}}" @if(request()->routeIs('admin.vehicleRegistrationPrice.index')) aria-current="page" @endif>
                            New Vehicle Registration
@@ -174,7 +174,7 @@
                             <i class="fa fa-users"></i>
                         </span>
                         <span class="nav-link-title">
-                            User's
+                            Users
                         </span>
                     </a>
                 </li>
@@ -186,7 +186,7 @@
                         <i class="fa fa-users"></i>
                         </span>
                         <span class="nav-link-title">
-                            Agent's
+                            Agents
                         </span>
                     </a>
                 </li>
@@ -236,7 +236,7 @@
                         @endif
                         @if(Auth::guard('admin')->user()->hasPermission('view-orders'))
                         <a class="dropdown-item {{ request()->routeIs('admin.transaction.paperRenewal') ? 'active' : '' }}" href="{{ route('admin.transaction.paperRenewal') }}" @if(request()->routeIs('admin.transaction.paperRenewal')) aria-current="page" @endif>
-                            Vechicle Paper Renewal
+                            Vehicle Paper Renewal
                         </a>
                         <a class="dropdown-item {{ request()->routeIs('admin.transaction.vehicleRegistration') ? 'active' : '' }}" href="{{ route('admin.transaction.vehicleRegistration')}}" @if(request()->routeIs('admin.transaction.vehicleRegistration')) aria-current="page" @endif>
                            New vehicle Registration

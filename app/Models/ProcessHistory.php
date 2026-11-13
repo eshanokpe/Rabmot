@@ -10,6 +10,16 @@ class ProcessHistory extends Model
 { 
     use HasFactory;
 
+    // Order status as stored in process_histories.status (the same scheme the
+    // Document Process page, customer emails and reports use).
+    public const STATUS_LABELS = [
+        '0' => 'Pending',
+        '1' => 'Processing',
+        '2' => 'Ready for Delivery',
+        '3' => 'Delivery in Progress',
+        '4' => 'Delivered',
+    ];
+
     protected $casts = [
         'status_history' => 'array',
         'estimated_completion_date' => 'date',
@@ -47,8 +57,11 @@ class ProcessHistory extends Model
         'address',
         'delivery_option',
         'scan_email',
-
-        'status', 
+        'status',
+        'status_history',
+        'estimated_completion_date',
+        'internal_admin_notes',
+        'assigned_admin_id',
     ];
 
     public function user()

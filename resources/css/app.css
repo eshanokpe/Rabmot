@@ -3,6 +3,10 @@
 @source "../views/**/*.blade.php";
 @source "../js/**/*.{js,jsx,ts,tsx}";
 
+/* Bootstrap uses "collapse" for accordions/dropdowns; Tailwind's own
+   .collapse utility (visibility: collapse) would hide their content. */
+@source not inline("collapse");
+
 @theme {
   --color-primary: #142444;
 }

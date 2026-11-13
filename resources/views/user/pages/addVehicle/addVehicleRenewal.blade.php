@@ -292,22 +292,22 @@
 											<hr/>
 											<div class="row">
 												<div class="col-md-6 mb-3">
-													<label for="inputAddress2" class="form-label">Vehicle License Papers <span style="color:red;">*</span></label> 
-													<input requied class="form-control" id="fancy-file-upload" type="file" name="vehiclelicensepapers" >
+													<label for="inputAddress2" class="form-label">Vehicle License Papers </label> 
+													<input class="form-control" id="fancy-file-upload" type="file" name="vehiclelicensepapers" >
 													@error('vehiclelicensepapers')
 														<span class="text-danger">{{ $message }}</span>
 													@enderror
 												</div>
 												<div class="col-md-6 mb-3">
-													<label for="inputAddress2" class="form-label">Insurance Papers <span style="color:red;">*</span></label>  
-													<input requied class="form-control" id="fancy-file-upload" type="file" name="insurancepapers" >
+													<label for="inputAddress2" class="form-label">Insurance Papers </label>  
+													<input class="form-control" id="fancy-file-upload" type="file" name="insurancepapers" >
 													@error('insurancepapers')
 														<span class="text-danger">{{ $message }}</span>
 													@enderror
 												</div>
 												<div class="col-md-6 mb-3">
-													<label for="inputAddress2" class="form-label">Road Worthiness Papers <span style="color:red;">*</span></label> 
-													<input requied class="form-control" id="fancy-file-upload" type="file" name="roadworthinesspapers" >
+													<label for="inputAddress2" class="form-label">Road Worthiness Papers </label> 
+													<input class="form-control" id="fancy-file-upload" type="file" name="roadworthinesspapers" >
 													@error('roadworthinesspapers')
 														<span class="text-danger">{{ $message }}</span>
 													@enderror
@@ -318,23 +318,19 @@
 													
 												</div>
 												<div class="col-md-6 mb-3">
-													<label for="inputAddress2" class="form-label">State Carriage Permit (if applicable) </label>  
-													<input  class="form-control" id="fancy-file-upload" type="file" name="statecarriagepermit"  >
+													<label for="inputAddress2" class="form-label">Proof of Ownership (if applicable) </label>  
+													<input  class="form-control" id="fancy-file-upload" type="file" name="proofofownership"  >
 													
 												</div>
 												<div class="col-md-6 mb-3">
-													<label for="inputAddress2" class="form-label">Mid-Year Permit (if applicable) </label>  
-													<input  class="form-control" id="fancy-file-upload" type="file" name="midyearpermit"  >
+													<label for="inputAddress2" class="form-label">Police CMR (if applicable) </label>  
+													<input  class="form-control" id="fancy-file-upload" type="file" name="policecrm"  >
 												
 												</div>
+												
 												<div class="col-md-6 mb-3">
-													<label for="inputAddress2" class="form-label">Local Government Permit (if applicable) </label>  
-													<input  class="form-control" id="fancy-file-upload" type="file" name="localgovernmentpermit"  >
-													
-												</div>
-												<div class="col-md-6 mb-3">
-													<label for="inputAddress2" class="form-label">Means of ID</label> <span style="color:red;">*</span> <br>
-													<input requied class="form-control" id="fancy-file-upload" type="file" name="meansofid" >
+													<label for="inputAddress2" class="form-label">Means of ID <span style="color:red;">*</span></label>
+													<input required class="form-control" id="fancy-file-upload" type="file" name="meansofid" >
 													@error('meansofid')
 														<span class="text-danger">{{ $message }}</span>
 													@enderror

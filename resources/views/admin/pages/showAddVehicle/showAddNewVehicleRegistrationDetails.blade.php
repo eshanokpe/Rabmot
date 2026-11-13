@@ -15,6 +15,12 @@
                             View New Vehicle Registration Details
                         </h2>
                     </div>
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{route('admin.vehicle.registrations.new')}}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
+                    </div>
                 </div> 
             </div>
         </div>
@@ -191,14 +197,14 @@
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Custom Papers Document</label>
                                             <div class="input-group">
-                                                <a href="{{ route('vehicle.registration.custom.paper.download', ['id' => encrypt($items->id) ]) }}"
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.registration.custom.paper.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="Custom Papers Document">Preview</button><a href="{{ route('vehicle.registration.custom.paper.download', ['id' => encrypt($items->id) ]) }}"
                                                     class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Means of ID Document</label>
                                             <div class="input-group">
-                                                <a href="{{ route('vehicle.registration.means.of.id.download', ['id' => encrypt($items->id) ]) }}"
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.registration.means.of.id.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="Means of ID Document">Preview</button><a href="{{ route('vehicle.registration.means.of.id.download', ['id' => encrypt($items->id) ]) }}"
                                                     class="btn btn-primary">Download</a>
                                             </div>
     
@@ -211,13 +217,6 @@
                                         <input type="submit" class="btn btn-primary ms-auto" value="Update" />
                                     </div>
                                 </form>
-                                <div class="row">
-                                    <div class="mb-3 col-6">
-                                        <a href="{{route('admin.vehicle.registrations.new')}}"><button  class="btn btn-primary ms-auto">Back</button></a>    
-
-                                    </div>
-
-                                </div>
                             </div>
                         </div>
                     </div>

@@ -21,6 +21,12 @@
 
                 </div>
 
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{ route('admin.vehicle.renewals') }}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
+                    </div>
             </div>
 
         </div>
@@ -290,7 +296,7 @@
                                         <label class="form-label">Vehicle License Document</label>
 
                                         <div class="input-group">
-                                            <a href="{{ route('vehicle.license.papers.download', ['id' => encrypt($items->id)]) }}"
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.license.papers.download', ['id' => encrypt($items->id)]) }}" data-preview-title="Vehicle License Document">Preview</button><a href="{{ route('vehicle.license.papers.download', ['id' => encrypt($items->id)]) }}"
                                                 class="btn btn-primary">Download</a>
                                         </div>
 
@@ -301,7 +307,7 @@
                                         <label class="form-label">Vehicle Insurance Document</label>
 
                                         <div class="input-group">
-                                            <a href="{{ route('vehicle.insurance.papers.download', ['id' => encrypt($items->id)]) }}"
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.insurance.papers.download', ['id' => encrypt($items->id)]) }}" data-preview-title="Vehicle Insurance Document">Preview</button><a href="{{ route('vehicle.insurance.papers.download', ['id' => encrypt($items->id)]) }}"
                                                 class="btn btn-primary">Download</a>
                                         </div>
 
@@ -312,7 +318,7 @@
                                         <label class="form-label">Road Worthiness Document</label>
 
                                         <div class="input-group">
-                                            <a href="{{ route('vehicle.roadworthiness.download', ['id' => encrypt($items->id) ]) }}"
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.roadworthiness.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="Road Worthiness Document">Preview</button><a href="{{ route('vehicle.roadworthiness.download', ['id' => encrypt($items->id) ]) }}"
                                                 class="btn btn-primary">Download</a>
                                         </div>
 
@@ -323,7 +329,7 @@
                                         <label class="form-label">Hackney Permit Document</label>
 
                                         <div class="input-group">
-                                            <a href="{{ route('vehicle.hackney.permit.download', ['id' => encrypt($items->id) ]) }}"
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.hackney.permit.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="Hackney Permit Document">Preview</button><a href="{{ route('vehicle.hackney.permit.download', ['id' => encrypt($items->id) ]) }}"
                                                 class="btn btn-primary">Download</a>
                                         </div>
 
@@ -335,7 +341,7 @@
 
                                         <div class="input-group">
                                             <div class="input-group">
-                                                <a href="{{ route('vehicle.state.carriage.permit.download', ['id' => encrypt($items->id) ]) }}"
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.state.carriage.permit.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="State Carriage Permit Document">Preview</button><a href="{{ route('vehicle.state.carriage.permit.download', ['id' => encrypt($items->id) ]) }}"
                                                     class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
@@ -346,7 +352,7 @@
                                         <label class="form-label">Local Govt. Permit Document</label>
                                         <div class="input-group">
 
-                                            <a href="{{ route('vehicle.local.government.permit.download', ['id' => encrypt($items->id) ]) }}"
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.local.government.permit.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="Local Govt. Permit Document">Preview</button><a href="{{ route('vehicle.local.government.permit.download', ['id' => encrypt($items->id) ]) }}"
                                                 class="btn btn-primary">Download</a>
 
                                         </div>
@@ -355,7 +361,7 @@
                                     <div class="mb-3 col-3">
                                         <label class="form-label">Mid year Permit</label>
                                         <div class="input-group">
-                                            <a href="{{ route('vehicle.midyear.permit.download', ['id' => encrypt($items->id) ]) }}"
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.midyear.permit.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="Mid year Permit">Preview</button><a href="{{ route('vehicle.midyear.permit.download', ['id' => encrypt($items->id) ]) }}"
                                                 class="btn btn-primary">Download</a>
 
                                         </div>
@@ -364,10 +370,26 @@
                                     <div class="mb-3 col-3">
                                         <label class="form-label">Means of ID</label>
                                         <div class="input-group">
-                                            <a href="{{ route('vehicle.means.of.id.download', ['id' => encrypt($items->id) ]) }}"
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.means.of.id.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="Means of ID">Preview</button><a href="{{ route('vehicle.means.of.id.download', ['id' => encrypt($items->id) ]) }}"
                                                 class="btn btn-primary">Download</a>
                                         </div>
 
+                                    </div>
+
+                                    <div class="mb-3 col-3">
+                                        <label class="form-label">Proof of Ownership</label>
+                                        <div class="input-group">
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.proof.of.ownership.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="Proof of Ownership">Preview</button><a href="{{ route('vehicle.proof.of.ownership.download', ['id' => encrypt($items->id) ]) }}"
+                                                class="btn btn-primary">Download</a>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3 col-3">
+                                        <label class="form-label">Police CMR</label>
+                                        <div class="input-group">
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('vehicle.police.crm.download', ['id' => encrypt($items->id) ]) }}" data-preview-title="Police CMR">Preview</button><a href="{{ route('vehicle.police.crm.download', ['id' => encrypt($items->id) ]) }}"
+                                                class="btn btn-primary">Download</a>
+                                        </div>
                                     </div>
 
 
@@ -375,10 +397,6 @@
                                 </div>
 
                                 <div class="row pt-3">
-                                    <div class="mb-3 col-6">
-                                        <a href="{{ route('admin.vehicle.renewals') }}"
-                                                class="btn btn-primary ms-auto">Back</a>
-                                    </div>
 
                                     <div class="mb-3 col-6">
                                         <input type="submit" class="btn btn-primary ms-auto" value="Update" />

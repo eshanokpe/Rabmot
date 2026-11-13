@@ -20,36 +20,35 @@
             <div class="container-xl">
                 <div class="card">
                     <div class="card-header pb-0">
-                        <ul class="nav nav-tabs card-header-tabs flex-wrap" role="tablist" aria-label="Filter documents by service">
-                            <li class="nav-item" role="presentation">
-                                <button
-                                    type="button"
-                                    class="nav-link {{ $selectedService === 'all' ? 'active' : '' }}"
-                                    role="tab"
-                                    aria-selected="{{ $selectedService === 'all' ? 'true' : 'false' }}"
-                                    data-service-filter="all"
-                                >
-                                    All Services <span class="badge bg-secondary-lt ms-1">{{ $documents->count() }}</span>
-                                </button>
-                            </li>
-                            @foreach ($services as $service)
-                                @php
-                                    $serviceCount = $documents->where('service', $service['key'])->count();
-                                @endphp
-                                <li class="nav-item" role="presentation">
-                                    <button
-                                        type="button"
-                                        class="nav-link {{ $selectedService === $service['key'] ? 'active' : '' }}"
-                                        role="tab"
-                                        aria-selected="{{ $selectedService === $service['key'] ? 'true' : 'false' }}"
-                                        data-service-filter="{{ $service['key'] }}"
-                                    >
-                                        {{ $service['label'] }}
-                                        <span class="badge bg-secondary-lt ms-1">{{ $serviceCount }}</span>
-                                    </button>
+                        <ul class="nav nav-tabs card-header-tabs flex-wrap mb-0" aria-label="Filter documents by service">
+                            @foreach (['all' => 'All Services'] + collect($services)->pluck('label', 'key')->all() as $key => $label)
+                                <li class="nav-item">
+                                    <a href="{{ route('admin.processtype.index', array_filter(['service' => $key === 'all' ? null : $key, 'status' => $selectedStatus === 'all' ? null : $selectedStatus])) }}"
+                                        class="nav-link {{ $selectedService === $key ? 'active' : '' }}"
+                                        @if ($selectedService === $key) aria-current="page" @endif>
+                                        {{ $label }}
+                                        <span class="badge bg-secondary-lt ms-1">{{ $serviceCounts[$key] ?? 0 }}</span>
+                                    </a>
                                 </li>
                             @endforeach
                         </ul>
+                    </div>
+
+                    <div class="card-body border-bottom py-3">
+                        <form method="GET" action="{{ route('admin.processtype.index') }}" class="d-flex flex-wrap align-items-center gap-2" id="status-filter-form">
+                            @if ($selectedService !== 'all')
+                                <input type="hidden" name="service" value="{{ $selectedService }}">
+                            @endif
+                            <label for="status-filter" class="form-label mb-0 text-muted">Status</label>
+                            <select id="status-filter" name="status" class="form-select w-auto" aria-label="Filter by status"
+                                onchange="if (this.value === 'all') this.removeAttribute('name'); this.form.submit();">
+                                @foreach ($statusOptions as $key => $label)
+                                    <option value="{{ $key }}" @selected($selectedStatus === $key)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <noscript><button type="submit" class="btn btn-outline-primary">Filter</button></noscript>
+                            <span class="text-muted small ms-auto">{{ $documents->total() }} {{ \Illuminate\Support\Str::plural('request', $documents->total()) }}</span>
+                        </form>
                     </div>
 
                     <div class="table-responsive">
@@ -59,6 +58,7 @@
                                     <th class="w-1">S/N</th>
                                     <th>Service</th>
                                     <th>Process ID</th>
+                                    <th>Status</th>
                                     <th>Applicant</th>
                                     <th>Email Address</th>
                                     <th>Payment Status</th>
@@ -68,12 +68,12 @@
                                 </tr>
                             </thead>
                             <tbody id="documents-table-body">
-                                @php $serial = 1 @endphp
                                 @forelse ($documents as $document)
-                                    <tr data-service="{{ $document->service }}">
-                                        <td><span class="text-muted">{{ $serial++ }}</span></td>
+                                    <tr>
+                                        <td><span class="text-muted">{{ $documents->firstItem() + $loop->index }}</span></td>
                                         <td>{{ $document->service_label }}</td>
                                         <td>{{ $document->process_id ?: '—' }}</td>
+                                        <td><span class="badge {{ $document->status['badge'] }} {{ $document->status['key'] === 'none' ? '' : 'text-white' }}">{{ $document->status['label'] }}</span></td>
                                         <td>{{ $document->applicant ?: '—' }}</td>
                                         <td>{{ $document->email ?: '—' }}</td>
                                         <td>
@@ -92,56 +92,23 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr id="documents-empty-state">
-                                        <td colspan="9" class="py-4 text-center text-muted">No documents have been submitted yet.</td>
+                                    <tr>
+                                        <td colspan="10" class="py-4 text-center text-muted">
+                                            {{ $selectedService === 'all' && $selectedStatus === 'all' ? 'No documents have been submitted yet.' : 'No documents match these filters.' }}
+                                        </td>
                                     </tr>
                                 @endforelse
-                                @if ($documents->isNotEmpty())
-                                    <tr id="documents-filter-empty-state" class="d-none">
-                                        <td colspan="9" class="py-4 text-center text-muted">No documents found for this service.</td>
-                                    </tr>
-                                @endif
                             </tbody>
                         </table>
                     </div>
+                    @if ($documents->hasPages())
+                        <div class="card-footer">
+                            <div>{{ $documents->links('pagination::bootstrap-5') }}</div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const tabs = document.querySelectorAll('[data-service-filter]');
-            const rows = document.querySelectorAll('#documents-table-body tr[data-service]');
-            const emptyState = document.getElementById('documents-filter-empty-state');
-
-            function applyServiceFilter(service) {
-                let visibleCount = 0;
-
-                rows.forEach(function (row) {
-                    const visible = service === 'all' || row.dataset.service === service;
-                    row.classList.toggle('d-none', !visible);
-                    if (visible) visibleCount++;
-                });
-
-                tabs.forEach(function (tab) {
-                    const active = tab.dataset.serviceFilter === service;
-                    tab.classList.toggle('active', active);
-                    tab.setAttribute('aria-selected', active ? 'true' : 'false');
-                });
-
-                if (emptyState) {
-                    emptyState.classList.toggle('d-none', visibleCount > 0);
-                }
-            }
-
-            tabs.forEach(function (tab) {
-                tab.addEventListener('click', function () {
-                    applyServiceFilter(tab.dataset.serviceFilter);
-                });
-            });
-
-            applyServiceFilter(@json($selectedService));
-        });
-    </script>
 @endsection

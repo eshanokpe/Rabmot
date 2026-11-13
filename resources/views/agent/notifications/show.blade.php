@@ -47,7 +47,7 @@
         <div class="page-content-wrapper">
             <div class="page-content">
                 <!--breadcrumb-->
-                <div class="page-breadcrumb d-none d-md-flex align-historys-center mb-3">
+                <div class="page-breadcrumb d-none d-md-flex align-items-center mb-3">
                     <div class="breadcrumb-title pe-3">Notification</div>
                     <div class="ps-3">
                         <nav aria-label="breadcrumb">
@@ -60,8 +60,11 @@
                 <div class="user-profile-page">
                 <div class="card">
                     <div class="card-body">
-                        <div class="card-title">
+                        <div class="card-title d-flex align-items-center flex-wrap gap-2">
                             <h5 class="mb-0">Notification Details</h5>
+                            <a href="{{ route('agent.notifications.index') }}" class="btn btn-outline-secondary btn-sm ms-auto">
+                                <i class="bx bx-arrow-back"></i> Back to Notifications
+                            </a>
                         </div>
                         
                         <div class="card-body">
@@ -100,7 +103,6 @@
                                     <li>No expiry details available.</li>
                                 @endif
                             </ul>
-                            <a href="{{ route('agent.notifications.index') }}" class="btn btn-primary">Back to Notifications</a>
                         </div>
 
                     </div>

@@ -36,7 +36,7 @@
                                         <th>Process ID</th>
                                         <th>Process Type</th>
                                         <th>Permit Type</th>
-                                        {{-- <th>Length of years</th> --}}
+                                        {{-- <th>Validity (Years)</th> --}}
                                         <th>Total Amount</th>
                                         <th>Created</th>
                                     </tr>

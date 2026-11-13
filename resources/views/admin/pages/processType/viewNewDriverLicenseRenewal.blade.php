@@ -13,12 +13,19 @@
                         View New Driver License Renewal Process Details
                     </h2>
                 </div>
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{ route('admin.processNewDriverLicenseRenewal') }}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
+                    </div>
             </div>
         </div>
     </div>
     <div class="page-body">
         <div class="container-xl">
-            <div class="row row-deck row-cards">
+            @include('admin.pages.processType.partials.edit')
+            <div class="row row-deck row-cards" data-process-readonly>
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
@@ -108,10 +115,10 @@
 
                                     <div class="mb-3 col-3">
 
-                                        <label class="form-label">Length of year</label>
+                                        <label class="form-label">Validity (Years)</label>
 
                                         <input type="text" class="form-control" autocomplete="off"
-                                            value="{{ $items->lengthofyears }}" disabled />
+                                            value="{{ $items->lengthofyear }}" disabled />
 
                                     </div>
 
@@ -128,7 +135,7 @@
                                         @endphp
 
                                         <input type="text" class="form-control" autocomplete="off"
-                                            value="{{ $date->format('F j, Y') }}"
+                                            value="{{ $items->dob ? $date->format('F j, Y') : '—' }}"
                                             disabled />
 
                                     </div>
@@ -137,10 +144,10 @@
 
                                     <div class="mb-3 col-3">
 
-                                        <label class="form-label">Phonenumber</label>
+                                        <label class="form-label">Phone Number</label>
 
                                         <input type="text" class="form-control" autocomplete="off"
-                                            value="{{ $items->phonenumber }}" disabled />
+                                            value="{{ $items->phone }}" disabled />
 
                                     </div>
 
@@ -162,7 +169,7 @@
                                         <label class="form-label">Total Amount</label>
 
                                         <input type="text" class="form-control" autocomplete="off"
-                                            value="{{ $items->totalamount }}" disabled />
+                                            value="{{ $items->totalAmount }}" disabled />
 
                                     </div>
 
@@ -176,10 +183,7 @@
 
                                         <div class="input-group">
 
-                                            <a href="#" class="btn btn-primary">Download</a>
-
-                                            {{-- <a href="{{route('newDriverlicenseRenewaldocument.download', ['id' => $items->id ]) }}"
-                                            class="btn btn-primary">Download</a> --}}
+                                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'drivers_licence_renewal', 'id' => encrypt($items->id), 'field' => 'document']) }}" data-preview-title="Document">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'drivers_licence_renewal', 'id' => encrypt($items->id), 'field' => 'document']) }}" class="btn btn-primary">Download</a>
 
                                         </div>
 
@@ -187,16 +191,6 @@
 
                                 </div>
 
-                                <div class="row">
-
-                                    <div class="mb-3 col-6">
-
-                                        <a href="{{ route('admin.processNewDriverLicenseRenewal') }}"><button
-                                                class="btn btn-primary ms-auto">Back</button></a>
-
-                                    </div>
-
-                                </div>
 
                             </fieldset>
                         </div>

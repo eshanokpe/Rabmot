@@ -17,6 +17,12 @@
 
                     </div>
 
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{route('admin.processChangeOfOwnership')}}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
+                    </div>
                 </div>
 
             </div>
@@ -27,7 +33,9 @@
 
             <div class="container-xl">
 
-                <div class="row row-deck row-cards">
+                @include('admin.pages.processType.partials.edit')
+
+                <div class="row row-deck row-cards" data-process-readonly>
 
                     <div class="col-12">
 
@@ -83,84 +91,59 @@
                                             <input type="text" class="form-control" autocomplete="off" value="{{ $items->vehicle_category}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label required">Fullname</label>
-                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership->ownerfullname}}" disabled/>
+                                            <label class="form-label required">Full Name</label>
+                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership?->ownerfullname}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Vehiclelicenseexpiry Date</label>
+                                            <label class="form-label">Vehicle License Expiry</label>
                                             <input type="text" class="form-control" autocomplete="off"  value="{{ $items->vehiclelicenseexpiry_date}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label required">Address</label>
-                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership->address}}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership?->address}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label required">Phone Number</label>
-                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership->phonenumber}}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership?->phonenumber}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label required">Gender</label>
-                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership->gender}}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership?->gender}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label required">Occupation</label>
-                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership->occupation}}" disabled/>
-                                        </div>
-                                        <div class="mb-3 col-3">
-                                            <label class="form-label">Vehiclelicense Expiry</label>
-                                            @php
-                                                $date = \Carbon\Carbon::parse($items->vehiclelicenseexpiry);
-                                            @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off" value="{{ $items->addVehicleOwnership?->occupation}}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Insurance Expiry</label>
-                                            @php
-                                                $date = \Carbon\Carbon::parse($items->insuranceexpiry);
-                                            @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->insuranceexpiry ? \Carbon\Carbon::parse($items->insuranceexpiry)->format('F j, Y') : '—' }}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Roadworthiness Expiry</label>
-                                            @php
-                                                $date = \Carbon\Carbon::parse($items->roadworthinessexpiry);
-                                            @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <label class="form-label">Road Worthiness Expiry</label>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->roadworthinessexpiry ? \Carbon\Carbon::parse($items->roadworthinessexpiry)->format('F j, Y') : '—' }}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Hackneypermit Expiry</label>
-                                            @php
-                                                $date = \Carbon\Carbon::parse($items->hackneypermitexpiry);
-                                            @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <label class="form-label">Hackney Permit Expiry</label>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->hackneypermitexpiry ? \Carbon\Carbon::parse($items->hackneypermitexpiry)->format('F j, Y') : '—' }}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Statecarriagepermit Expiry</label>
-                                            @php
-                                                $date = \Carbon\Carbon::parse($items->statecarriagepermitexpiry);
-                                            @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <label class="form-label">State Carriage Permit Expiry</label>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->statecarriagepermitexpiry ? \Carbon\Carbon::parse($items->statecarriagepermitexpiry)->format('F j, Y') : '—' }}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Hackneydutypermit Expiry</label>
-                                            @php
-                                                $date = \Carbon\Carbon::parse($items->hackneydutypermitexpiry);
-                                            @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <label class="form-label">Hackney Duty Permit Expiry</label>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->hackneydutypermitexpiry ? \Carbon\Carbon::parse($items->hackneydutypermitexpiry)->format('F j, Y') : '—' }}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Local Government Permit Expiry</label>
-                                            @php
-                                                $date = \Carbon\Carbon::parse($items->localgovernmentpermitexpiry);
-                                            @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->localgovernmentpermitexpiry ? \Carbon\Carbon::parse($items->localgovernmentpermitexpiry)->format('F j, Y') : '—' }}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Created date</label>
                                             @php
                                                 $date = \Carbon\Carbon::parse($items->created_at);
                                             @endphp
-                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $date->format('F j, Y') }}" disabled/>
+                                            <input type="text" class="form-control" autocomplete="off"  value="{{ $items->created_at ? $date->format('F j, Y') : '—' }}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Payment Status</label>
@@ -180,33 +163,28 @@
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Vehicle License Papers</label>
                                             <div class="input-group">
-                                                <a href="{{route('changeOfOwnershipLicensePaper.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'change_of_ownership', 'id' => encrypt($items->id), 'field' => 'vehiclelicensepapers']) }}" data-preview-title="Vehicle License Papers">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'change_of_ownership', 'id' => encrypt($items->id), 'field' => 'vehiclelicensepapers']) }}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Proof of Ownership</label>
                                             <div class="input-group">
-                                                <a href="{{route('changeOfOwnershipProof.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'change_of_ownership', 'id' => encrypt($items->id), 'field' => 'proofofownership']) }}" data-preview-title="Proof of Ownership">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'change_of_ownership', 'id' => encrypt($items->id), 'field' => 'proofofownership']) }}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Agreement</label>
                                             <div class="input-group">
-                                                <a href="{{route('changeOfOwnershipMeansOfId.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'change_of_ownership', 'id' => encrypt($items->id), 'field' => 'agreement']) }}" data-preview-title="Agreement">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'change_of_ownership', 'id' => encrypt($items->id), 'field' => 'agreement']) }}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Means of ID</label>
                                             <div class="input-group">
-                                                <a href="{{route('changeOfOwnershipMeansOfId.download', ['id' => $items->id ])}}" class="btn btn-primary">Download</a>
+                                                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.processtype.document', ['service' => 'change_of_ownership', 'id' => encrypt($items->id), 'field' => 'meansofid']) }}" data-preview-title="Means of ID">Preview</button><a href="{{ route('admin.processtype.document', ['service' => 'change_of_ownership', 'id' => encrypt($items->id), 'field' => 'meansofid']) }}" class="btn btn-primary">Download</a>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row">
-                                        <div class="mb-3 col-6">
-                                            <a href="{{route('admin.processChangeOfOwnership')}}"><button  class="btn btn-primary ms-auto">Back</button></a>    
-                                        </div>
-                                    </div>                                   
 
                                 </fieldset>
 

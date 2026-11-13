@@ -35,11 +35,11 @@
                                         <th>User Email</th>
                                         <th>Process ID</th>
                                         <th>Process Type</th>
-                                        <th>Length of year</th>
+                                        <th>Validity (Years)</th>
                                         <th>First name</th>
                                         <th>Middle name</th>
                                         <th>Last name</th>
-                                        <th>Mothermaiden name</th>
+                                        <th>Mother's Maiden Name</th>
                                         <th>Payment Status</th>
                                         <th>Total Amount</th>
                                         <th>Created</th>

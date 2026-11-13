@@ -33,7 +33,7 @@
                                         </th>
                                         <th>View</th>
                                         <th>User Email</th>
-                                        <th>Fullname</th>
+                                        <th>Full Name</th>
                                         <th>Process ID</th>
                                         <th>Process Type</th>
                                         <th>State</th>

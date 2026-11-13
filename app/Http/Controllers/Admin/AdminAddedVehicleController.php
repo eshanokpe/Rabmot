@@ -185,6 +185,28 @@ class AdminAddedVehicleController extends Controller
         return response()->download(public_path('/documents/'.$filePath));
     }
 
+    public function downloadVehicleProofOfOwnership($id){
+        $addvehiclerenewal = AddVehicleRenewal::findOrFail(decrypt($id));
+        $filePath = $addvehiclerenewal->proofofownership;
+
+        if (empty($filePath)) {
+           return redirect()->back()->with('error', 'No document uploaded for this record.');
+        }
+
+        return response()->download(public_path('/documents/'.$filePath));
+    }
+
+    public function downloadVehiclePoliceCrm($id){
+        $addvehiclerenewal = AddVehicleRenewal::findOrFail(decrypt($id));
+        $filePath = $addvehiclerenewal->policecrm;
+
+        if (empty($filePath)) {
+           return redirect()->back()->with('error', 'No document uploaded for this record.');
+        }
+
+        return response()->download(public_path('/documents/'.$filePath));
+    }
+
     public function showAddNewVehicleRegistration(){
         return redirect()->route('admin.vehicles.index', ['service' => 'registration']);
     }

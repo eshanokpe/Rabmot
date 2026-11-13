@@ -4,26 +4,8 @@
 
 @section('content')
     @php
-        $statusLabels = [
-            'submitted' => 'Submitted',
-            'agent_assigned' => 'Agent Assigned',
-            'processing' => 'Processing',
-            'ready' => 'Ready',
-            'delivered' => 'Delivered',
-            'pending' => 'Pending',
-            '0' => 'Submitted',
-            '1' => 'Agent Assigned',
-            '2' => 'Processing',
-            '3' => 'Ready',
-            '4' => 'Delivered',
-        ];
-        $statusOptions = [
-            'submitted' => 'Submitted',
-            'agent_assigned' => 'Agent Assigned',
-            'processing' => 'Processing',
-            'ready' => 'Ready',
-            'delivered' => 'Delivered',
-        ];
+        $statusLabels = \App\Models\ProcessHistory::STATUS_LABELS;
+        $canManage = Auth::guard('admin')->user()->hasPermission('manage-orders');
         $processDetails = [
             'process_DLR_lengthofyears' => 'Driver license validity (years)',
             'process_NDL_lengthofyear' => 'New driver license validity (years)',
@@ -113,6 +95,10 @@
                                         <div class="text-muted">Estimated completion</div>
                                         <div class="mb-3">{{ $order->estimated_completion_date?->format('M j, Y') ?? 'Not set' }}</div>
                                     </div>
+                                    <div class="col-md-6">
+                                        <div class="text-muted">Assigned to</div>
+                                        <div class="mb-3">{{ $order->adminAssigned->name ?? 'Not assigned' }}</div>
+                                    </div>
                                 </div>
 
                                 @if ($order->address || $order->location || $order->delivery_option)
@@ -147,6 +133,17 @@
                         </div>
 
                         <div class="card mt-3">
+                            <div class="card-header"><h3 class="card-title">Internal Notes</h3></div>
+                            <div class="card-body">
+                                @if ($order->internal_admin_notes)
+                                    <div style="white-space: pre-line">{{ $order->internal_admin_notes }}</div>
+                                @else
+                                    <p class="text-muted mb-0">No internal notes yet.</p>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="card mt-3">
                             <div class="card-header"><h3 class="card-title">Status History</h3></div>
                             <div class="card-body">
                                 @forelse ($order->status_history ?? [] as $entry)
@@ -171,6 +168,7 @@
                         </div>
                     </div>
 
+                    @if ($canManage)
                     <div class="col-lg-4">
                         <div class="card">
                             <div class="card-header"><h3 class="card-title">Manage Order</h3></div>
@@ -180,8 +178,8 @@
                                     @method('PUT')
                                     <label for="status" class="form-label">Update status</label>
                                     <select name="status" id="status" class="form-select mb-2" required>
-                                        @foreach ($statusOptions as $value => $label)
-                                            <option value="{{ $value }}" @selected((string) $order->status === $value)>{{ $label }}</option>
+                                        @foreach ($statusLabels as $value => $label)
+                                            <option value="{{ $value }}" @selected((string) $order->status === (string) $value)>{{ $label }}</option>
                                         @endforeach
                                     </select>
                                     <label for="status-note" class="form-label">Update note</label>
@@ -193,7 +191,7 @@
                                     @csrf
                                     @method('PUT')
                                     <label for="estimated_completion_date" class="form-label">Estimated completion date</label>
-                                    <input type="date" name="estimated_completion_date" id="estimated_completion_date" class="form-control mb-2" value="{{ old('estimated_completion_date', $order->estimated_completion_date?->format('Y-m-d')) }}" required>
+                                    <input type="date" name="estimated_completion_date" id="estimated_completion_date" class="form-control mb-2" min="{{ now()->toDateString() }}" value="{{ old('estimated_completion_date', $order->estimated_completion_date?->format('Y-m-d')) }}" required>
                                     <button type="submit" class="btn btn-outline-primary w-100">Save Estimate</button>
                                 </form>
 
@@ -213,13 +211,14 @@
                                 <form method="POST" action="{{ route('admin.orders.add-notes', $order->id) }}">
                                     @csrf
                                     @method('PUT')
-                                    <label for="internal_admin_notes" class="form-label">Internal notes</label>
-                                    <textarea name="internal_admin_notes" id="internal_admin_notes" class="form-control mb-2" rows="4" required>{{ old('internal_admin_notes', $order->internal_admin_notes) }}</textarea>
-                                    <button type="submit" class="btn btn-outline-secondary w-100">Save Internal Notes</button>
+                                    <label for="internal_admin_notes" class="form-label">Add internal note</label>
+                                    <textarea name="internal_admin_notes" id="internal_admin_notes" class="form-control mb-2" rows="3" maxlength="2000" placeholder="Visible to admins only" required>{{ old('internal_admin_notes') }}</textarea>
+                                    <button type="submit" class="btn btn-outline-secondary w-100">Add Note</button>
                                 </form>
                             </div>
                         </div>
                     </div>
+                    @endif
                 </div>
             </div>
         </div>
