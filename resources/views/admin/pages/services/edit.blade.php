@@ -49,8 +49,9 @@
                                     @method('PUT')
                                     <div class="row">
                                         <div class="mb-3 col-6">
-                                            <label class="form-label required">Service Name</label>
-                                            <input type="text" name="name" class="form-control" value="{{ old('name', $item->name) }}" autocomplete="off" required/>
+                                            <label class="form-label">Service</label>
+                                            <input type="text" class="form-control" value="{{ $item->name }}" readonly disabled/>
+                                            <small class="form-hint">The service can't be changed. To price a different service, add it from the Service Pricing list.</small>
                                         </div>
                                         <div class="mb-3 col-6">
                                             <label class="form-label required">Price (NGN)</label>

@@ -26,6 +26,20 @@ class Service extends Model
         'commission_eligible' => 'boolean',
     ];
 
+    /**
+     * The services Rabmot offers: the only names an admin can price. Taken from the
+     * process-type registry so the list stays in step with the services themselves.
+     */
+    public static function catalogue(): array
+    {
+        $labelOverrides = ['last_plate_number' => 'Dealer Plate Number'];
+
+        return collect(\App\Support\ProcessTypeRecords::services())
+            ->map(fn ($service, $key) => $labelOverrides[$key] ?? $service['label'])
+            ->values()
+            ->all();
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active';

@@ -43,8 +43,16 @@
                                     @csrf
                                     <div class="row">
                                         <div class="mb-3 col-6">
-                                            <label class="form-label required">Service Name</label>
-                                            <input type="text" name="name" class="form-control" value="{{ old('name') }}" autocomplete="off" required/>
+                                            <label class="form-label required">Service</label>
+                                            <select name="name" id="service-name" class="form-select" required>
+                                                <option value="" disabled {{ old('name') ? '' : 'selected' }}>-- Select a service --</option>
+                                                @foreach ($catalogue as $serviceName)
+                                                    <option value="{{ $serviceName }}" {{ old('name') === $serviceName ? 'selected' : '' }}>
+                                                        {{ $serviceName }}{{ isset($currentPrices[$serviceName]) ? ' (has a price)' : '' }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            <small id="current-price-hint" class="form-hint text-warning d-none"></small>
                                         </div>
                                         <div class="mb-3 col-6">
                                             <label class="form-label required">Price (NGN)</label>
@@ -81,7 +89,7 @@
                                         </div>
 
                                         <div class="mb-3 col-12">
-                                            <button type="submit" class="btn btn-primary ms-auto">Create Service</button>
+                                            <button type="submit" class="btn btn-primary ms-auto">Save Service Price</button>
                                         </div>
                                     </div>
                                 </form>
@@ -93,4 +101,24 @@
         </div>
     </div>
 </div>
+<script>
+    // Warn straight away when the chosen service already has a price.
+    (function () {
+        const currentPrices = @json($currentPrices);
+        const select = document.getElementById('service-name');
+        const hint = document.getElementById('current-price-hint');
+        const format = (n) => '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        function update() {
+            const price = currentPrices[select.value];
+            if (price !== undefined) {
+                hint.textContent = 'This service already has a price of ' + format(price) + '. Saving will update it after you confirm.';
+                hint.classList.remove('d-none');
+            } else {
+                hint.classList.add('d-none');
+            }
+        }
+        select.addEventListener('change', update);
+        update();
+    })();
+</script>
 @endsection
