@@ -48,6 +48,12 @@ class NigerianLgas
         'Zamfara' => ['Anka', 'Bakura', 'Birnin Magaji/Kiyaw', 'Bukkuyum', 'Bungudu', 'Gummi', 'Gusau', 'Kaura Namoda', 'Maradun', 'Maru', 'Shinkafi', 'Talata Mafara', 'Tsafe', 'Zurmi'],
     ];
 
+    /** All state names (36 states + FCT), in alphabetical order. */
+    public static function states(): array
+    {
+        return array_keys(self::BY_STATE);
+    }
+
     /** LGAs for a state, or an empty list when the state is unknown/blank. */
     public static function forState(?string $state): array
     {

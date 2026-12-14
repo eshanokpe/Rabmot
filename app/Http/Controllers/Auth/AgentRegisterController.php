@@ -25,13 +25,13 @@ class AgentRegisterController extends Controller
             'fullname' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:agents,email',
             'phone_no' => 'required|string|max:20',
-            'location' => 'nullable|string|max:255',
+            'location' => ['required', \Illuminate\Validation\Rule::in(\App\Support\NigerianLgas::states())],
             'gender' => 'required|in:male,female,other',
             'password' => 'required|string|min:7|confirmed',
             'means_of_identification_type' => 'required|in:national_id,drivers_license,voters_card,international_passport',
             'means_of_identification' => 'required|file|mimes:jpeg,jpg,png,pdf|max:9048',
             'passport_photograph' => 'required|file|mimes:jpeg,jpg,png|max:9048',
-        ]);
+        ], [], ['location' => 'state']);
 
         if ($validator->fails()) {
             return redirect()

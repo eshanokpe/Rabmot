@@ -134,8 +134,13 @@
                                     @error('phone_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="mb-3 col-6 col-md-4 col-lg-3">
-                                    <label class="form-label">Location</label>
-                                    <input type="text" name="location" class="form-control @error('location') is-invalid @enderror" value="{{ old('location') }}" autocomplete="off">
+                                    <label class="form-label required">State</label>
+                                    <select name="location" class="form-select @error('location') is-invalid @enderror" required>
+                                        <option value="">Select state</option>
+                                        @foreach (\App\Support\NigerianLgas::states() as $state)
+                                            <option value="{{ $state }}" {{ old('location') == $state ? 'selected' : '' }}>{{ $state }}</option>
+                                        @endforeach
+                                    </select>
                                     @error('location') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="mb-3 col-6 col-md-4 col-lg-3">
@@ -147,16 +152,6 @@
                                         <option value="other" {{ old('gender') == 'other' ? 'selected' : '' }}>Other</option>
                                     </select>
                                     @error('gender') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                </div>
-                            </div>
-
-                            <div class="agent-register-section-label mt-2">Referral (Optional)</div>
-                            <div class="row">
-                                <div class="mb-3 col-6 col-md-4 col-lg-3">
-                                    <label class="form-label">Referral Code</label>
-                                    <input type="text" name="referral_code" class="form-control @error('referral_code') is-invalid @enderror" value="{{ old('referral_code', request()->input('ref')) }}" autocomplete="off">
-                                    <small class="form-hint">If another agent referred you, enter their referral code.</small>
-                                    @error('referral_code') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                             </div>
 
@@ -197,6 +192,16 @@
                                     <input type="file" name="passport_photograph" class="form-control @error('passport_photograph') is-invalid @enderror" accept=".jpg,.jpeg,.png">
                                     <small class="form-hint">JPG or PNG. Max 9MB.</small>
                                     @error('passport_photograph') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                            </div>
+
+                            <div class="agent-register-section-label mt-2">Referral (Optional)</div>
+                            <div class="row">
+                                <div class="mb-3 col-6 col-md-4 col-lg-3">
+                                    <label class="form-label">Referral Code</label>
+                                    <input type="text" name="referral_code" class="form-control @error('referral_code') is-invalid @enderror" value="{{ old('referral_code', request()->input('ref')) }}" autocomplete="off">
+                                    <small class="form-hint">If another agent referred you, enter their referral code.</small>
+                                    @error('referral_code') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                             </div>
 
