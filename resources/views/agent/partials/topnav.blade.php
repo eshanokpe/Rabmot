@@ -8,7 +8,7 @@
         <div class="flex-grow-1 search-bar">
             <div class="input-group">
                  <button class="btn btn-search-back search-arrow-back" type="button"><i class="bx bx-arrow-back"></i></button>
-                 <input type="text" class="form-control" placeholder="search">
+                 <input type="text" class="form-control" placeholder="Search…">
                  <button class="btn btn-search" type="button"><i class="lni lni-search-alt"></i></button>
             </div>
         </div>
@@ -121,7 +121,6 @@
 
                                 <p class="user-name mb-0">Hi, {{ $name }}</p>
 
-                                <p class="designattion mb-0">Available</p>
 
                             </div>
 

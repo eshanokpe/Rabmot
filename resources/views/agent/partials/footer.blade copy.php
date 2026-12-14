@@ -57,7 +57,6 @@
 
 <script src="{{ asset('/assets/dashboard/js/app.js')}}"></script>
 
-<script src="https://www.carpaddy.com/libraries/js/sharplyscript.js"></script> 
 <script>
   setInterval(function () {
       var csrfToken = document.getElementById('csrf-token').value;

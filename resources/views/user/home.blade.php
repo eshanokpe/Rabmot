@@ -124,7 +124,7 @@
                             <span class="text-xs text-gray-400">6 services available</span>
                         </div>
 
-                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                             <!-- Driver's License -->
                             <a href="{{ route('home.newdriverlicense') }}" 
                                class="group bg-gray-50 hover:bg-[#142444] rounded-xl p-4 text-center transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1">
@@ -135,7 +135,7 @@
                                     Driver's License
                                 </h6>
                                 <p class="text-xs text-gray-400 group-hover:text-white/70 mt-1 hidden md:block">
-                                    Get your driver's license processed quickly
+                                    Get a new licence or renew an existing one, no queues required
                                 </p>
                             </a>
 
@@ -149,7 +149,7 @@
                                     Vehicle Registration
                                 </h6>
                                 <p class="text-xs text-gray-400 group-hover:text-white/70 mt-1 hidden md:block">
-                                    Register your vehicle with ease
+                                    Register your car or renew your registration, we handle everything
                                 </p>
                             </a>
 
@@ -163,7 +163,7 @@
                                     Change Ownership
                                 </h6>
                                 <p class="text-xs text-gray-400 group-hover:text-white/70 mt-1 hidden md:block">
-                                    Transfer vehicle ownership smoothly
+                                    Got a used car? We sort the ownership transfer paperwork for you
                                 </p>
                             </a>
 
@@ -177,7 +177,7 @@
                                     International License
                                 </h6>
                                 <p class="text-xs text-gray-400 group-hover:text-white/70 mt-1 hidden md:block">
-                                    Get your international driving permit
+                                    Get a new international driving permit or renew yours quickly
                                 </p>
                             </a>
 
@@ -191,7 +191,7 @@
                                     Dealer Plate Number
                                 </h6>
                                 <p class="text-xs text-gray-400 group-hover:text-white/70 mt-1 hidden md:block">
-                                    Get dealer plate numbers for your business
+                                    Register or renew your dealer plate without the stress
                                 </p>
                             </a>
 
@@ -205,7 +205,7 @@
                                     Vehicle Renewal
                                 </h6>
                                 <p class="text-xs text-gray-400 group-hover:text-white/70 mt-1 hidden md:block">
-                                    Renew your vehicle registration
+                                    Renew your vehicle licence before it expires, delivered to your door
                                 </p>
                             </a>
                         </div>

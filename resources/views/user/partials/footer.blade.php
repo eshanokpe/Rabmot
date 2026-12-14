@@ -5,7 +5,7 @@
 <!--End Back To Top Button-->
 <!--footer -->
 <div class="footer">
-    <p class="mb-0">Rabmot © {{ date('Y') }} | Developed By : <a href="" target="_blank">Rabmot Licensing Agency</a>
+    <p class="mb-0">© {{ date('Y') }} Rabmot. All rights reserved.</p>
 
 </div>
 <!-- end footer -->
@@ -23,7 +23,6 @@
 
 <script src="{{ asset('/assets/dashboard/js/app.js')}}"></script>
 
-<script src="https://www.carpaddy.com/libraries/js/sharplyscript.js"></script> 
 <script>
   setInterval(function () {
       var csrfToken = document.getElementById('csrf-token').value;

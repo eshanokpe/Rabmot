@@ -135,9 +135,9 @@ html.dark-theme .top-header .navbar .dropdown-menu::after {
 	border-left: 1px solid #5c636b;
 }
 html.dark-theme .top-header .navbar .dropdown-lg .dropdown-menu::after {
-	background: #673ab7;
-	border-top: 1px solid #673ab7;
-	border-left: 1px solid #673ab7;
+	background: #142444;
+	border-top: 1px solid #142444;
+	border-left: 1px solid #142444;
 }
 html.dark-theme .highcharts-background {
 	fill: rgb(255 255 255 / 0%);
@@ -252,7 +252,7 @@ html.dark-theme .list-group-item {
 	border: 1px solid rgb(255 255 255 / 13%);
 }
 html.dark-theme .email-navigation a.list-group-item.active {
-	color: #673AB7;
+	color: #142444;
 	font-weight: 600;
 	background-color: rgb(103 58 183 / 21%);
 }
