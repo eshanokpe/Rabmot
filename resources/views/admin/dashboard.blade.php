@@ -45,9 +45,7 @@
                                     <div class="col">
                                         <div class="font-weight-medium fs-4">{{ $ordersToday }}</div>
                                         <div class="text-muted">Orders Today</div>
-                                        <small class="{{ $ordersTodayDelta >= 0 ? 'delta-positive' : 'delta-negative' }}">
-                                            {{ $ordersTodayDelta >= 0 ? '+' : '' }}{{ $ordersTodayDelta }}% vs yesterday
-                                        </small>
+                                        @include('admin.partials.deltaChange', ['delta' => $ordersTodayDelta, 'label' => 'vs this time yesterday'])
                                     </div>
                                 </div>
                             </div>
@@ -64,9 +62,7 @@
                                     <div class="col">
                                         <div class="font-weight-medium fs-4">{{ $ordersThisMonth }}</div>
                                         <div class="text-muted">Orders This Month</div>
-                                        <small class="{{ $ordersMonthDelta >= 0 ? 'delta-positive' : 'delta-negative' }}">
-                                            {{ $ordersMonthDelta >= 0 ? '+' : '' }}{{ $ordersMonthDelta }}% vs last month
-                                        </small>
+                                        @include('admin.partials.deltaChange', ['delta' => $ordersMonthDelta, 'label' => 'vs same days last month'])
                                     </div>
                                 </div>
                             </div>
@@ -83,9 +79,7 @@
                                     <div class="col">
                                         <div class="font-weight-medium fs-4">₦{{ number_format($revenueThisMonth, 2) }}</div>
                                         <div class="text-muted">Revenue This Month</div>
-                                        <small class="{{ $revenueDelta >= 0 ? 'delta-positive' : 'delta-negative' }}">
-                                            {{ $revenueDelta >= 0 ? '+' : '' }}{{ $revenueDelta }}% vs last month
-                                        </small>
+                                        @include('admin.partials.deltaChange', ['delta' => $revenueDelta, 'label' => 'vs same days last month'])
                                     </div>
                                 </div>
                             </div>

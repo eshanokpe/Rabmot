@@ -40,41 +40,42 @@ class AdminDashboardController extends Controller
         // --------------------------
         // 📊 NEW TOP STATS
         // --------------------------
-        // Total Orders Today vs Yesterday
+        // Each figure is compared with the same stretch of the previous period
+        // (today so far vs yesterday up to this time; month to date vs the same
+        // days last month), so the percentages are fair at any time of day/month.
+        $now = Carbon::now();
         $today = Carbon::today();
         $yesterday = Carbon::yesterday();
-        $ordersToday = ProcessHistory::whereDate('created_at', $today)->count();
-        $ordersYesterday = ProcessHistory::whereDate('created_at', $yesterday)->count();
-        $ordersTodayDelta = $ordersYesterday > 0 
-            ? round((($ordersToday - $ordersYesterday) / $ordersYesterday) * 100, 1) 
-            : 0;
+        $thisMonth = $now->copy()->startOfMonth();
+        $lastMonth = $now->copy()->subMonthNoOverflow()->startOfMonth();
+        $sameTimeLastMonth = $now->copy()->subMonthNoOverflow();
+
+        // Total Orders Today vs Yesterday
+        $ordersToday = ProcessHistory::whereBetween('created_at', [$today, $now])->count();
+        $ordersYesterday = ProcessHistory::whereBetween('created_at', [$yesterday, $now->copy()->subDay()])->count();
+        $ordersTodayDelta = $this->percentChange($ordersToday, $ordersYesterday);
 
         // Total Orders This Month vs Last Month
-        $thisMonth = Carbon::now()->startOfMonth();
-        $lastMonth = Carbon::now()->subMonth()->startOfMonth();
-        $ordersThisMonth = ProcessHistory::whereBetween('created_at', [$thisMonth, Carbon::now()])->count();
-        $ordersLastMonth = ProcessHistory::whereBetween('created_at', [$lastMonth, $thisMonth->copy()->subDay()])->count();
-        $ordersMonthDelta = $ordersLastMonth > 0 
-            ? round((($ordersThisMonth - $ordersLastMonth) / $ordersLastMonth) * 100, 1) 
-            : 0;
+        $ordersThisMonth = ProcessHistory::whereBetween('created_at', [$thisMonth, $now])->count();
+        $ordersLastMonth = ProcessHistory::whereBetween('created_at', [$lastMonth, $sameTimeLastMonth])->count();
+        $ordersMonthDelta = $this->percentChange($ordersThisMonth, $ordersLastMonth);
 
         // Revenue This Month
         $revenueThisMonth = PaymentModel::where('status', 'Successful')
-            ->whereBetween('created_at', [$thisMonth, Carbon::now()])
+            ->whereBetween('created_at', [$thisMonth, $now])
             ->sum('amount');
         $revenueLastMonth = PaymentModel::where('status', 'Successful')
-            ->whereBetween('created_at', [$lastMonth, $thisMonth->copy()->subDay()])
+            ->whereBetween('created_at', [$lastMonth, $sameTimeLastMonth])
             ->sum('amount');
-        $revenueDelta = $revenueLastMonth > 0 
-            ? round((($revenueThisMonth - $revenueLastMonth) / $revenueLastMonth) * 100, 1) 
-            : 0;
+        $revenueDelta = $this->percentChange($revenueThisMonth, $revenueLastMonth);
 
         // Pending Orders
         $pendingOrders = ProcessHistory::where('status', 0)->count();
 
         // Active Users + Agents
-        $totalUsers = User::where('status', 1)->count();
-        $totalAgents = Agent::where('status', 1)->count();
+        // status is stored as text ('active' / 'disable'); users created before it existed have none.
+        $totalUsers = User::where(fn ($q) => $q->where('status', 'active')->orWhereNull('status'))->count();
+        $totalAgents = Agent::where('status', 'active')->count();
         $activeUsersTotal = $totalUsers + $totalAgents;
 
         // Vehicle documents expiring within the alert window, and already expired
@@ -118,6 +119,19 @@ class AdminDashboardController extends Controller
                 'activeUsersTotal', 'expiringDocs', 'expiredDocs', 'expiryWindowDays'
             )
         );
+    }
+
+    /**
+     * Percentage change from $previous to $current, rounded to 1 decimal place.
+     * Returns null when there is nothing to compare against (previous is 0 but current isn't).
+     */
+    private function percentChange($current, $previous): ?float
+    {
+        if ($previous == 0) {
+            return $current == 0 ? 0.0 : null;
+        }
+
+        return round((($current - $previous) / $previous) * 100, 1);
     }
 
     // --- Keep all your existing methods below ---
