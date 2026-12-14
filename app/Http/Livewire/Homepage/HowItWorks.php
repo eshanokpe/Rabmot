@@ -14,36 +14,36 @@ class HowItWorks extends Component
             [
                 'id' => 1,
                 'step' => 'Step 1',
-                'title' => 'SIGN UP/LOGIN',
-                'description' => 'Login to your dashboard on www.rabmotlicensing.com',
+                'title' => 'Create an Account',
+                'description' => "Sign up or log in at www.rabmotlicensing.com to get started.",
                 'color' => 'red'
             ],
             [
                 'id' => 2,
                 'step' => 'Step 2',
-                'title' => 'SELECT ANY OF OUR SERVICES',
-                'description' => 'Select from any of our services ranging from new vehicle registration, renewal of vehicle particulars, change of ownership, driver\'s license registration, customize plate number registration, dealer plate number registration, and other vehicle documents, and our platform automatically calculates the cost for your specific paperwork needs.',
+                'title' => 'Choose Your Service',
+                'description' => "Pick the document you need: registration, renewal, change of ownership, driver's licence, and more. The platform calculates the cost automatically.",
                 'color' => 'yellow'
             ],
             [
                 'id' => 3,
                 'step' => 'Step 3',
-                'title' => 'PROVIDE THE NECESSARY DETAILS',
-                'description' => 'Provide your vehicle type from saloon cars, SUVs, Pick Ups, Trucks, and a few other details.',
+                'title' => 'Fill in Your Details',
+                'description' => "Tell us your vehicle type and provide the required information. It takes a few minutes.",
                 'color' => 'green'
             ],
             [
                 'id' => 4,
                 'step' => 'Step 4',
-                'title' => 'ADD TO CART',
-                'description' => 'Add your order to the cart, to see the final estimated price.',
+                'title' => 'Add to Cart & Check Your Price',
+                'description' => "Review your order and see the final price before you pay.",
                 'color' => 'blue'
             ],
             [
                 'id' => 5,
                 'step' => 'Step 5',
-                'title' => 'CHECK OUT & PAYMENT',
-                'description' => 'Proceed to check out and easily pay for your vehicle papers online using your card or via bank transfer, and rest assured that you\'re covered by our 100% MONEY-BACK guarantee. Once payment is confirmed, we\'ll process your papers within 24 - 48 hours, with proof of completion provided, and typically deliver within 72 hours.',
+                'title' => 'Pay & We Handle the Rest',
+                'description' => "Pay securely by card or bank transfer. Once confirmed, we process your documents within 24 to 48 hours and deliver to your door within 72 hours. 100% money-back guarantee.",
                 'color' => 'indigo'
             ],
         ];
