@@ -12,12 +12,12 @@
                 <!-- Description -->
                 <div class="space-y-4">
                     <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight" style="color: #142444;">
-                        Why <span class="text-black-500">Choose Us?</span>
+                        No Queues. No Stress. <br class="hidden sm:block">
+                        <span class="text-black-500">Just Your Documents.</span>
                     </h2>
                     <p class="text-gray-600 text-base sm:text-lg leading-relaxed max-w-lg">
-                        We understand that the process of obtaining the necessary documents for your vehicle 
-                        can be overwhelming and time-consuming. That's why we are here to provide you with a 
-                        seamless, stress-free experience.
+                        Getting vehicle documents in Nigeria is frustrating. We take the whole thing off your
+                        plate and deliver your genuine papers to your door in 72 hours.
                     </p>
                 </div>
 
@@ -29,11 +29,10 @@
                             @mouseenter="hover = true"
                             @mouseleave="hover = false"
                             class="feature-card group"
-                            :style="`animation-delay: ${index * 0.1}s`"
+                            style="animation-delay: {{ $index * 0.1 }}s"
                         >
                             <a 
-                                href="$feature['route']" 
-                                
+                                href="{{ url($feature['route']) }}"
                                 class="block"
                             >
                                 <div 
@@ -94,7 +93,11 @@
                             <div class="w-8 h-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-xs font-bold" style="color: #142444;">✓</div>
                             <div class="w-8 h-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-xs font-bold" style="color: #142444;">✓</div>
                         </div>
-                        <span class="text-sm text-gray-600">Trusted by 1000+ clients</span>
+                        <span class="text-sm text-gray-600">
+                            Trusted by <strong class="font-bold" style="color: #142444;">1,000+</strong> Nigerians
+                            <span class="mx-2 text-gray-300">|</span>
+                            <strong class="font-bold" style="color: #142444;">5,000+</strong> documents processed
+                        </span>
                     </div>
                 </div>
             </div>
