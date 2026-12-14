@@ -237,6 +237,13 @@ class PaymentController extends Controller
                 $accountCreated = true;
             }
 
+            // Copy phone/address/gender from the application into the profile where it's still blank.
+            try {
+                \App\Support\ApplicantProfile::fillBlanks($ownerUser);
+            } catch (Exception $e) {
+                \Log::warning('Applicant profile fill failed: ' . $e->getMessage());
+            }
+
             // Send welcome + credentials email for new accounts
             if ($accountCreated) {
                 try {

@@ -128,19 +128,39 @@ class AdminDashboardController extends Controller
    
     public function editUser($id){
         $items = User::find(decrypt($id));
-        return view('admin.pages.users.edit', compact('items'));
+        abort_if(!$items, 404);
+
+        // Accounts created at checkout often have no phone/address/gender yet;
+        // fall back to what the customer typed on their latest application.
+        $fromApplications = \App\Support\ApplicantProfile::fromApplications($items);
+
+        return view('admin.pages.users.edit', compact('items', 'fromApplications'));
     }
-   
+
     public function updateUserStatus(Request $request, $id)
     {
-        $item = User::find($id);
-        if ($request->input('status') == 'delete') {
+        $item = User::findOrFail($id);
+
+        $data = $request->validate([
+            'fullname' => 'required|string|max:255',
+            'email'    => 'required|email|max:255|unique:users,email,' . $item->id,
+            'phone'    => 'nullable|string|max:18',
+            'address'  => 'nullable|string|max:255',
+            'gender'   => 'nullable|in:male,female,other',
+            'status'   => 'required|in:active,disable,delete',
+        ]);
+
+        if ($data['status'] == 'delete') {
             $item->delete();
             return redirect()->route('admin.users')->with('success', 'User account deleted successfully');
         }
-        $item->status = $request->input('status');
+
+        $item->fill($data);
+        // Login checks status_id, so keep it in step with the status shown here.
+        $item->status_id = $data['status'] == 'disable' ? 0 : 1;
         $item->save();
-        return redirect()->back()->with('success', 'User status updated successfully');
+
+        return redirect()->back()->with('success', 'User account updated successfully');
     }
 
    public function contactMessage()
