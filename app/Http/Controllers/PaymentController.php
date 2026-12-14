@@ -50,7 +50,8 @@ class PaymentController extends Controller
 
         // Validate required fields
         if (!$orderNo || !$email || !$process_id || !$total) {
-            return redirect()->route('home')->with('error', 'Missing required payment details.');
+            // Back to the checkout page, which can show this message (the home page can't).
+            return redirect()->back()->with('error', 'Some payment details are missing. Please review your order and try again.');
         }
 
         $amount = (float) str_replace(',', '', $total);

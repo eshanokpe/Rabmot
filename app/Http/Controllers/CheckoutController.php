@@ -63,6 +63,10 @@ class CheckoutController extends Controller
             if ($items->model->process_type == 'International Driver License') {
                 $internationalDL = InternationalDriverLicense::where('process_id', $items->model->process_id)->first();
             }
+            // Amount to charge: the promo-code total if one was just applied, otherwise the cart total.
+            $cartTotal = (float) Cart::total(2, '.', '');
+            $totalToDisplay = session('new_total') ? (float) session('new_total') : $cartTotal;
+
             $walletBalance = Wallet::where('user_id', $id)
             ->where('userType', 'user')
             ->where('user_email', $email)->sum('amount');  
@@ -72,7 +76,8 @@ class CheckoutController extends Controller
                 'cartItems', 'orderNumber', 
                 'newdriverlicense', 'driverlicenserenewal', 
                 'changeofownership', 'dealerplatenumber',
-                'vehiclerenewal', 'vehicleregistration', 'internationalDL', 'walletBalance'
+                'vehiclerenewal', 'vehicleregistration', 'internationalDL', 'walletBalance',
+                'totalToDisplay'
             ));
         } catch (\Exception $e) {
             return response()->json(['message' => 'An error', $e], 500);
