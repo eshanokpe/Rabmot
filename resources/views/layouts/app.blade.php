@@ -67,6 +67,11 @@
         .hidden {
             display: none;
         }
+        /* Spread banner text evenly over its lines instead of leaving a few words alone on the last line */
+        .service-banner .service-title,
+        .service-banner .service-description {
+            text-wrap: balance;
+        }
         /* Bootstrap's .form-control hides the native arrow on <select>; show a chevron so dropdowns look like dropdowns */
         select.form-control:not([multiple]):not([size]) {
             -webkit-appearance: none;
