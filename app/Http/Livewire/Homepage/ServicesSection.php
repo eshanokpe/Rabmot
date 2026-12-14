@@ -16,42 +16,42 @@ class ServicesSection extends Component
                 'title' => "Driver's License",
                 'icon' => 'fa-id-card',
                 'route' => 'driver-license',
-                'description' => 'Get your driver\'s license processed quickly'
+                'description' => "Get a new licence or renew an existing one, no queues required"
             ],
             [
                 'id' => 'vehicle-registration',
                 'title' => 'Vehicle Registration',
                 'icon' => 'fa-car',
                 'route' => 'vehicle-registration',
-                'description' => 'Register your vehicle with ease'
+                'description' => 'Register your car or renew your registration, we handle everything'
             ],
             [
                 'id' => 'change-ownership',
                 'title' => 'Change Ownership',
                 'icon' => 'fa-exchange-alt',
                 'route' => 'change-ownership',
-                'description' => 'Transfer vehicle ownership smoothly'
+                'description' => 'Got a used car? We sort the ownership transfer paperwork for you'
             ],
             [
                 'id' => 'international-license',
                 'title' => 'International License',
                 'icon' => 'fa-globe',
                 'route' => 'int-drivers-license',
-                'description' => 'Get your international driving permit'
+                'description' => 'Get a new international driving permit or renew yours quickly'
             ],
             [
                 'id' => 'dealer-plate',
                 'title' => 'Dealer Plate Number',
                 'icon' => 'fa-tags',
                 'route' => 'dealer-plate-number',
-                'description' => 'Get dealer plate numbers for your business'
+                'description' => 'Register or renew your dealer plate without the stress'
             ],
             [
                 'id' => 'vehicle-renewal',
                 'title' => 'Vehicle Renewal',
                 'icon' => 'fa-sync-alt',
                 'route' => 'vehicle-renewal',
-                'description' => 'Renew your vehicle registration'
+                'description' => 'Renew your vehicle licence before it expires, delivered to your door'
             ],
         ];
     }

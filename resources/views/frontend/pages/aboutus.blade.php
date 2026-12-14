@@ -15,38 +15,32 @@
                             </div>
                             <!--// Section Title End-->
                             <div class="paragraph padding-bottom-15">
-                                <p>Rabmot Licensing Agency is a leading provider of vehicle documentation services 
-                                    in Nigeria. Since our establishment, we have been committed to making vehicle 
-                                    registration, renewal, and other documentation processes hassle-free for our 
-                                    clients. Our team of experienced professionals provides personalized and 
-                                    efficient services to ensure that our clients can enjoy the convenience of 
-                                    having their vehicle documentation needs taken care of
+                                <p>Rabmot is a vehicle documentation company based in Nigeria, and we exist for one
+                                    reason: because sorting your car papers in this country should not be this hard.
                                 </p>
-                                <p>Our mission is to provide seamless, hassle-free, and comprehensive vehicle 
-                                    documentation and licensing services to our clients, utilizing the latest 
-                                    technology and industry best practices. We aim to deliver high-quality 
-                                    services with integrity, professionalism, and excellent customer service 
-                                    while promoting road safety and compliance with government regulations.
+                                <p>We handle everything. Registration, renewal, change of ownership, driver's licence,
+                                    dealer plates, international licence. You pick what you need, fill in your details,
+                                    and we take it from there. No running around government offices, no wasting
+                                    afternoons in queues, no confusion about what to bring or who to meet. Just your
+                                    genuine documents, processed and delivered to your door within 72 hours.
                                 </p>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-7">
                         <div class="thumb">
-                            <img src="{{ asset('/assets/img/mgt/rab1.jpg')}}" alt="img">
+                            <img src="{{ asset('/assets/img/mgt/rab1.jpg')}}" alt="Rabmot">
                         </div>
                     </div>
                     <div class="col-lg-12">
                         <div class="paragraph padding-top-20">
-                            <p>We pride ourselves on our team's expertise, which is why we stay up-to-date with 
-                                industry regulations and trends to ensure that we provide the best service 
-                                possible. Our team of experts is always available to provide guidance and support 
-                                to our clients, ensuring that they are fully informed throughout the entire 
-                                documentation process
+                            <p>Our team knows this process inside out. We stay on top of every regulation, every
+                                requirement, and every update so you don't have to. And we're with you the whole way,
+                                from the moment you place your order to the moment your documents arrive.
                             </p>
-    
-                            <p>Thank you for considering Rabmot Licensing Agency for your vehicle 
-                                documentation needs. We look forward to serving you soon</p>
+
+                            <p>We're not just a licensing agency. We're the people who made vehicle documentation
+                                something you can actually do from your phone.</p>
                         </div>
                     </div>
                 </div>
@@ -69,10 +63,7 @@
                                 <div class="col-sm-10">
                                     <div class="our-mission-section__left">
                                
-                                    <p>To play our part in making Nigeria a better place where vehicle owners no 
-                                        longer see acquiring, registering, and renewing any vehicle papers as a 
-                                        stressful process.
-                                        </p>
+                                    <p>To make vehicle documentation stress-free for every car owner in Nigeria.</p>
                                     </div>
                                 </div>
                             <!--// Work Items-->
@@ -88,11 +79,8 @@
                             
                                 <div class="col-sm-12">
                                 <div class="our-mission-section__left">
-                                  <p>  To provide seamless, hassle-free, and comprehensive vehicle documentation 
-                                        and licensing services to our clients, utilizing the latest technology and industry 
-                                        best practices. We aim to deliver high-quality services with integrity, 
-                                        professionalism, and excellent customer service while promoting road safety 
-                                        and compliance with government regulations.</p>
+                                  <p>To deliver genuine, government-compliant vehicle documents quickly, affordably, and
+                                        with zero hassle, using technology to make the process simple from start to finish.</p>
                                 </div>
                             </div>
                             

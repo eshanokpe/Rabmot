@@ -10,23 +10,23 @@
         <div class="text-center mb-12 md:mb-10 lg:mb-15">
             <span class="inline-block text-black-500 font-semibold text-sm uppercase tracking-wider mb-2">Our Services</span>
             <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold mb-4" style="color: #142444;">
-                Professional Licensing Solutions
+                Everything You Need to Sort Your Vehicle Documents
             </h2>
             <p class="text-gray-600 text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4">
-                Fast, reliable, and professional vehicle licensing services at your fingertips
+                Driver's licence, registration, ownership transfer and more, handled for you, delivered to your door.
             </p>
             <div class="w-24 h-1 mx-auto mt-4 rounded-full" style="background: linear-gradient(90deg, #142444, #f9f8f6);"></div>
         </div>
 
         <!-- Services Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5 lg:gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 lg:gap-6 max-w-6xl mx-auto">
             @foreach($services as $index => $service)
                 <div 
                     x-data="{ hover: false }"
                     @mouseenter="hover = true"
                     @mouseleave="hover = false"
                     class="service-card-wrapper"
-                    :style="`animation-delay: ${$index * 0.05}s`"
+                    style="animation-delay: {{ $index * 0.05 }}s"
                 >
                     <a 
                         href="{{ $service['route'] === '#' ? 'javascript:void(0)' : route($service['route']) }}" 
@@ -60,16 +60,15 @@
                             </div>
 
                             <!-- Title -->
-                            <h6 
-                                class="text-xs sm:text-sm md:text-base font-semibold transition-colors duration-300 text-center leading-tight"
+                            <h3 
+                                class="text-base md:text-lg font-semibold transition-colors duration-300 text-center leading-tight"
                                 style="color: #142444;"
                             >
                                 {{ $service['title'] }}
-                            </h6>
+                            </h3>
 
-                            <!-- Description (hidden on mobile) -->
-                            <p class="hidden md:block text-xs text-gray-500 mt-1 transition-opacity duration-300" 
-                               :style="{ 'opacity': hover ? '1' : '0' }">
+                            <!-- One-line description -->
+                            <p class="service-description text-sm text-gray-600 mt-2 max-w-xs mx-auto leading-snug">
                                 {{ $service['description'] }}
                             </p>
 
@@ -227,9 +226,6 @@
             font-size: 1.1rem !important;
         }
         
-        .service-card h6 {
-            font-size: 0.7rem !important;
-        }
     }
 
     @media (min-width: 481px) and (max-width: 768px) {
@@ -251,8 +247,12 @@
             background: #1a202c !important;
         }
         
-        .service-card h6 {
+        .service-card h3 {
             color: #e2e8f0 !important;
+        }
+
+        .service-card .service-description {
+            color: #a0aec0 !important;
         }
 
         .services-section {
