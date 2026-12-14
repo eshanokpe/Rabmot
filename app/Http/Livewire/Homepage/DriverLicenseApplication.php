@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Models\NewDriverLicense;
+use App\Support\NigerianLgas;
 use App\Models\Order;
 use Illuminate\Support\Str;
 
@@ -78,12 +79,12 @@ class DriverLicenseApplication extends Component
             'dob'                     => 'required|date|before:today',
             'place_of_birth_state'    => ['required', Rule::in(self::NIGERIAN_STATES)],
             'state_origin'            => ['required', Rule::in(self::NIGERIAN_STATES)],
-            'lga_place_of_birth'      => 'required|string|max:100',
+            'lga_place_of_birth'      => ['required', Rule::in(NigerianLgas::forState($this->place_of_birth_state))],
             'marital_status'          => 'required|in:Single,Married,Divorced,Widowed',
             'nationality'             => 'required|string|max:100',
             'address'                 => 'required|string|max:500',
             'address_localgovernment' => 'required|string|max:100',
-            'lga_origin'              => 'required|string|max:100',
+            'lga_origin'              => ['required', Rule::in(NigerianLgas::forState($this->state_origin))],
             'phone'                   => 'required|string|min:11|max:15',
             'email'                   => 'required|email|max:100',
             'nin'                     => 'required|string|size:11',
@@ -113,6 +114,19 @@ class DriverLicenseApplication extends Component
     public function updated($propertyName)
     {
         $this->validateOnly($propertyName);
+    }
+
+    // A new state means the previously picked LGA no longer applies.
+    public function updatedPlaceOfBirthState()
+    {
+        $this->lga_place_of_birth = '';
+        $this->resetErrorBag('lga_place_of_birth');
+    }
+
+    public function updatedStateOrigin()
+    {
+        $this->lga_origin = '';
+        $this->resetErrorBag('lga_origin');
     }
 
     public function mount()
@@ -283,7 +297,9 @@ class DriverLicenseApplication extends Component
     public function render()
     {
         return view('livewire.homepage.driver-license-application', [
-            'all_states' => self::NIGERIAN_STATES,
+            'all_states'      => self::NIGERIAN_STATES,
+            'birth_lgas'      => NigerianLgas::forState($this->place_of_birth_state),
+            'origin_lgas'     => NigerianLgas::forState($this->state_origin),
         ]);
     }
 }

@@ -147,8 +147,13 @@
                                     </div>
                                     <div class="col-md-6 mb-4">
                                         <label class="form-label" style="font-weight:600; margin-bottom:8px; color:#333;">Local Government of Place of Birth <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control @error('lga_place_of_birth') is-invalid @enderror"
-                                               wire:model.live="lga_place_of_birth" style="height:50px; border-radius:8px; border:1px solid #ced4da; transition:all 0.2s ease;">
+                                        <select class="form-control @error('lga_place_of_birth') is-invalid @enderror"
+                                                wire:model.live="lga_place_of_birth" @disabled(empty($birth_lgas)) style="height:50px; border-radius:8px; border:1px solid #ced4da; transition:all 0.2s ease;">
+                                            <option value="">{{ empty($birth_lgas) ? 'Select place of birth first' : 'Select LGA' }}</option>
+                                            @foreach($birth_lgas as $lgaOption)
+                                                <option value="{{ $lgaOption }}">{{ $lgaOption }}</option>
+                                            @endforeach
+                                        </select>
                                         @error('lga_place_of_birth') <div class="invalid-feedback mt-1"><i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</div> @enderror
                                     </div>
                                     <div class="col-md-6 mb-4">
@@ -212,8 +217,13 @@
                                     </div>
                                     <div class="col-md-6 mb-4">
                                         <label class="form-label" style="font-weight:600; margin-bottom:8px; color:#333;">Local Government of State of Origin <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control @error('lga_origin') is-invalid @enderror"
-                                               wire:model.live="lga_origin" style="height:50px; border-radius:8px; border:1px solid #ced4da; transition:all 0.2s ease;">
+                                        <select class="form-control @error('lga_origin') is-invalid @enderror"
+                                                wire:model.live="lga_origin" @disabled(empty($origin_lgas)) style="height:50px; border-radius:8px; border:1px solid #ced4da; transition:all 0.2s ease;">
+                                            <option value="">{{ empty($origin_lgas) ? 'Select state of origin first' : 'Select LGA' }}</option>
+                                            @foreach($origin_lgas as $lgaOption)
+                                                <option value="{{ $lgaOption }}">{{ $lgaOption }}</option>
+                                            @endforeach
+                                        </select>
                                         @error('lga_origin') <div class="invalid-feedback mt-1"><i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</div> @enderror
                                     </div>
                                     <div class="col-md-6 mb-4">
