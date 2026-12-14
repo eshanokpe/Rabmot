@@ -104,14 +104,14 @@
                                                 <strong>Delete</strong>: permanently removes the account.
                                             </small>
                                         </div>
-                                        @can('manage-users')
+                                        @if (Auth::guard('admin')->user()?->hasPermission('manage-users'))
                                         <div class="mb-3 col-12">
                                             <div class="d-flex gap-2">
                                                 <button type="submit" class="btn btn-primary">Update Account</button>
                                                 <a href="{{ route('admin.users') }}" class="btn btn-outline-secondary">Cancel</a>
                                             </div>
                                         </div>
-                                        @endcan
+                                        @endif
                                     </div>
                                 </form>
 

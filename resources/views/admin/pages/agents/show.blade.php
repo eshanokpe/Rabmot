@@ -112,6 +112,51 @@
                                     <tr><th>Gender</th><td>{{ ucfirst($agent->gender) }}</td></tr>
                                     <tr><th>Date Joined</th><td>{{ \Carbon\Carbon::parse($agent->created_at)->format('F j, Y') }}</td></tr>
                                 </table>
+
+                                {{-- Identity documents submitted at registration (same files as on Agent Approvals) --}}
+                                <h4 class="mt-4 mb-2">Identity Verification</h4>
+                                <table class="table table-borderless mb-0">
+                                    <tr>
+                                        <th width="30%">Means of Identification</th>
+                                        <td>
+                                            @if ($agent->means_of_identification_type)
+                                                {{ ucwords(str_replace('_', ' ', $agent->means_of_identification_type)) }}
+                                            @else
+                                                <span class="text-muted">Not provided</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>ID Document</th>
+                                        <td>
+                                            @if ($agent->means_of_identification)
+                                                @if (Auth::guard('admin')->user()?->hasPermission('manage-agents'))
+                                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.agentApprovals.download.meansOfId', ['id' => encrypt($agent->id)]) }}" data-preview-title="ID Document">Preview</button>
+                                                    <a href="{{ route('admin.agentApprovals.download.meansOfId', ['id' => encrypt($agent->id)]) }}" class="btn btn-sm btn-primary">Download</a>
+                                                @else
+                                                    <span class="text-muted">Uploaded (you don't have permission to view it)</span>
+                                                @endif
+                                            @else
+                                                <span class="text-muted">Not uploaded</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Passport Photograph</th>
+                                        <td>
+                                            @if ($agent->passport_photograph)
+                                                @if (Auth::guard('admin')->user()?->hasPermission('manage-agents'))
+                                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.agentApprovals.download.passport', ['id' => encrypt($agent->id)]) }}" data-preview-title="Passport Photograph">Preview</button>
+                                                    <a href="{{ route('admin.agentApprovals.download.passport', ['id' => encrypt($agent->id)]) }}" class="btn btn-sm btn-primary">Download</a>
+                                                @else
+                                                    <span class="text-muted">Uploaded (you don't have permission to view it)</span>
+                                                @endif
+                                            @else
+                                                <span class="text-muted">Not uploaded</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                </table>
                             </div>
                         </div>
                     </div>
