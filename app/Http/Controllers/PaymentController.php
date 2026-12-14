@@ -215,7 +215,8 @@ class PaymentController extends Controller
                 'address'         => $payment->address,
                 'delivery_option' => $payment->delivery_option,
                 'scan_email'      => $payment->scan_email,
-                'status'          => 1,
+                // 0 = Pending: a new paid order waits in the admin Order Queue until staff start it.
+                'status'          => 0,
             ]);
 
             // Auto-create account for guest users (first-time payers without an account)
