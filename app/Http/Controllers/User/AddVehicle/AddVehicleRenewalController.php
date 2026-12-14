@@ -142,29 +142,23 @@ class AddVehicleRenewalController extends Controller
 
     public function handleStateSelection(Request $request)
     {
-        $userId = Auth::id();
         $stateId = $request->input('stateId');
-        $addVehiclerenewal = AddVehicleRenewal::where('user_id', $userId)->get();
 
-        $vehicleCategories = $addVehiclerenewal->pluck('category')->unique();
-        $stateVehicleList = collect();
-        foreach ($vehicleCategories as $category) { 
-            $results = VehicleRenewalPrice::with(['vehicleType', 'stateInfo'])
-                ->where('state_id', $stateId)
-                ->where('vehicleType_id', $category)
-                ->get();
-            
-            $stateVehicleList = $stateVehicleList->merge($results); 
-        }
+        // Every vehicle category that has a renewal price in this state, listed once.
+        // (Previously only the categories of vehicles the customer had already added
+        // were returned, so the list was empty for new customers.)
+        $stateVehicleList = VehicleRenewalPrice::with(['vehicleType', 'stateInfo'])
+            ->where('state_id', $stateId)
+            ->get()
+            ->filter(fn ($price) => $price->vehicleType !== null)
+            ->unique('vehicleType_id')
+            ->sortBy(fn ($price) => $price->vehicleType->name)
+            ->values();
 
         return response()->json([
             'success' => true,
-            'message' => 'State ID received successfully',
             'stateId' => $stateId,
-            'addVehiclerenewal' => $addVehiclerenewal,
-            'vehicleCategories' => $vehicleCategories,
             'stateVehicleList' => $stateVehicleList,
-
         ]);
     }
 

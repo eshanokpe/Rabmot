@@ -11,6 +11,8 @@ export default function VehicleRenewalPaper() {
     const [stateVehicleList, setStateVehicleList] = useState([]);
     const [stateId, setStateId] = useState('');
     const [vehicleCategoryId, setVehicleCategoryId] = useState('');
+    const [categoriesLoading, setCategoriesLoading] = useState(false);
+    const [categoriesError, setCategoriesError] = useState('');
     const [loading, setLoading] = useState(true);
     const [vehicleLicenseCount, setVehicleLicenseCount] = useState(1);
     const [addVehicleRenewal, setAddVehicleRenewal] = useState(null);
@@ -43,19 +45,25 @@ export default function VehicleRenewalPaper() {
     const handleStateChange = (event) => {
         const selectedStateId = event.target.value;
         setStateId(selectedStateId);
+        // A new state means new categories and prices: clear everything chosen after it.
         setVehicleCategoryId('');
+        setAddVehicleRenewal(null);
+        setStateVehicleList([]);
+        setCategoriesError('');
 
         if (selectedStateId) {
+            setCategoriesLoading(true);
             axios.post(`${url}/home/vehicleRenewal-state-selection`, {
                 stateId: selectedStateId,
             })
             .then(response => {
-                console.log('Successfully sent stateId:', response.data);
-                setStateVehicleList(response.data.stateVehicleList);
+                setStateVehicleList(response.data.stateVehicleList || []);
             })
             .catch(error => {
-                console.error('Error sending stateId:', error);
-            });
+                console.error('Error loading vehicle categories:', error);
+                setCategoriesError('Could not load vehicle categories. Please try again.');
+            })
+            .finally(() => setCategoriesLoading(false));
         }
     };
 
@@ -81,6 +89,7 @@ export default function VehicleRenewalPaper() {
     const handleVehicleCategoryId = (event) => {
         const vehicleCategoryId = event.target.value;
         setVehicleCategoryId(vehicleCategoryId);
+        setAddVehicleRenewal(null);
     }
 
     useEffect(() => {
@@ -411,22 +420,35 @@ export default function VehicleRenewalPaper() {
                                                                     id="vehicleCategoryId"
                                                                     className="form-select"
                                                                 >
-                                                                    <option disabled value="">-- Select Vehicle Type --</option>
-                                                                    {stateVehicleList.map((vehicleType) => (
-                                                                        <option key={vehicleType.vehicle_type.id} value={vehicleType.vehicle_type.id}>
-                                                                            {vehicleType.vehicle_type.name} 
+                                                                    <option disabled value="">
+                                                                        {!stateId ? '-- Select a state first --'
+                                                                            : categoriesLoading ? 'Loading categories…'
+                                                                            : stateVehicleList.length ? '-- Select Vehicle Category --'
+                                                                            : '-- No categories available --'}
+                                                                    </option>
+                                                                    {stateVehicleList.map((price) => (
+                                                                        <option key={price.vehicle_type.id} value={price.vehicle_type.id}>
+                                                                            {price.vehicle_type.name}
                                                                         </option>
                                                                     ))}
                                                                 </select>
+                                                                {categoriesError && (
+                                                                    <small className="text-danger d-block mt-1">{categoriesError}</small>
+                                                                )}
+                                                                {stateId && !categoriesLoading && !categoriesError && stateVehicleList.length === 0 && (
+                                                                    <small className="text-muted d-block mt-1">
+                                                                        Vehicle renewal isn't available for this state yet. Please choose another state or contact us.
+                                                                    </small>
+                                                                )}
                                                             </div>
                                                             <div className=" col-md-1 mb-3"></div>
                                                         </div>
 
-                                                        <div className="row">
+                                                        <div className="row mt-2">
                                                             <div className=" col-md-1 mb-3"></div>
                                                             <div className="col-md-10">
                                                                 <label htmlFor="vehicleForm" className="form-label">
-                                                                    Select the Option of your choice
+                                                                    Select the Vehicle renewal of your choice
                                                                 </label>
                                                                 <select
                                                                     required
