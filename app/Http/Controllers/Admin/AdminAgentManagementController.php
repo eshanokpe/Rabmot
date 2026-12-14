@@ -155,10 +155,15 @@ class AdminAgentManagementController extends Controller
         $item->gender = $request->input('gender');
 
         if ($request->filled('password')) {
-            $item->password = encrypt($request->input('password'));
+            // Must be hashed like at registration, or the agent can no longer log in.
+            $item->password = \Illuminate\Support\Facades\Hash::make($request->input('password'));
         }
 
-        $item->status = $request->input('status');
+        // Only approved agents can be set active/suspended here; pending and rejected
+        // applications are decided on the Agent Approvals page.
+        if ($item->approval_status === 'approved' && in_array($request->input('status'), ['active', 'disable'], true)) {
+            $item->status = $request->input('status');
+        }
         $item->save();
         return redirect()->back()->with('success', 'Agent account updated successfully');
     }
@@ -314,6 +319,9 @@ class AdminAgentManagementController extends Controller
         $agent = Agent::find(decrypt($id));
         if (!$agent) {
             return redirect()->back()->with('error', 'Agent not found.');
+        }
+        if ($agent->approval_status !== 'approved') {
+            return redirect()->back()->with('error', 'This agent has not been approved yet. Review the application under Agent Approvals first.');
         }
         $agent->status = 'active';
         $agent->save();

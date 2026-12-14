@@ -66,7 +66,8 @@ class AgentRegisterController extends Controller
                 'gender' => $request->input('gender'),
                 'password' => Hash::make($request->input('password')),
                 'userType' => 'agent',
-                'status' => 'active',
+                // Not active until an admin approves the application.
+                'status' => 'pending',
                 'approval_status' => 'pending',
                 'means_of_identification_type' => $request->input('means_of_identification_type'),
                 'means_of_identification' => $idFilename,

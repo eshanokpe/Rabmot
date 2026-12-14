@@ -244,6 +244,14 @@ class ReconcileMigrations extends Command
                 $left = DB::table('users')->where('status', 'disable')->where('status_id', '!=', 0)->count();
                 return $left === 0 ? $applied('disabled users already have status_id 0') : $run("{$left} disabled user(s) out of sync");
             },
+            '2026_12_15_000000_set_pending_status_for_unapproved_agents' => function () use ($applied, $run) {
+                $type = DB::selectOne("SHOW COLUMNS FROM agents LIKE 'status'")->Type ?? '';
+                if (! str_contains($type, "'pending'")) {
+                    return $run('agents.status enum has no pending value');
+                }
+                $left = DB::table('agents')->whereIn('approval_status', ['pending', 'rejected'])->where('status', 'active')->count();
+                return $left === 0 ? $applied('no unapproved agent is marked active') : $run("{$left} unapproved agent(s) marked active");
+            },
         ];
     }
 

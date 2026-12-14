@@ -132,7 +132,11 @@
                                                 @if ($item->status == 'active')
                                                     <span class="badge text-bg-success">Active</span>
                                                 @elseif ($item->status == 'disable')
-                                                    <span class="badge text-bg-secondary">Disable</span>
+                                                    <span class="badge text-bg-secondary">Suspended</span>
+                                                @elseif ($item->status == 'pending')
+                                                    <span class="badge text-bg-warning">Pending Approval</span>
+                                                @elseif ($item->status == 'rejected')
+                                                    <span class="badge text-bg-danger">Rejected</span>
                                                 @elseif ($item->status == 'delete')
                                                     <span class="badge text-bg-danger">Delete</span>
                                                 @else

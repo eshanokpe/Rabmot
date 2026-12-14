@@ -65,7 +65,11 @@
                                     @if ($agent->status == 'active')
                                         <span class="badge text-bg-success">Active</span>
                                     @elseif ($agent->status == 'disable')
-                                        <span class="badge text-bg-secondary">Disable</span>
+                                        <span class="badge text-bg-secondary">Suspended</span>
+                                    @elseif ($agent->status == 'pending')
+                                        <span class="badge text-bg-warning">Pending Approval</span>
+                                    @elseif ($agent->status == 'rejected')
+                                        <span class="badge text-bg-danger">Rejected</span>
                                     @elseif ($agent->status == 'delete')
                                         <span class="badge text-bg-danger">Delete</span>
                                     @else
@@ -81,6 +85,9 @@
                                     @endif
                                 </h3>
                                 <div class="card-actions d-flex gap-2">
+                                    @if ($agent->approval_status !== 'approved')
+                                        <a href="{{ route('admin.agentApprovals.show', ['id' => encrypt($agent->id)]) }}" class="btn btn-warning">Review Application</a>
+                                    @endif
                                     <a href="{{ route('admin.agent.edit', ['id' => encrypt($agent->id)]) }}" class="btn btn-outline-secondary">Edit</a>
                                     @if ($agent->status == 'active')
                                         <form method="POST" action="{{ route('admin.agent.suspend', ['id' => encrypt($agent->id)]) }}" onsubmit="return confirm('Suspend this agent?');">
@@ -103,7 +110,8 @@
                                 </div>
                             </div>
                             <div class="card-body">
-                                <table class="table table-borderless mb-0">
+                                <div class="d-flex flex-column-reverse flex-md-row gap-3 align-items-md-start">
+                                <table class="table table-borderless mb-0 flex-grow-1">
                                     <tr><th width="30%">Username</th><td>{{ $agent->username }}</td></tr>
                                     <tr><th>Full Name</th><td>{{ $agent->fullname }}</td></tr>
                                     <tr><th>Email</th><td>{{ $agent->email }}</td></tr>
@@ -112,6 +120,21 @@
                                     <tr><th>Gender</th><td>{{ ucfirst($agent->gender) }}</td></tr>
                                     <tr><th>Date Joined</th><td>{{ \Carbon\Carbon::parse($agent->created_at)->format('F j, Y') }}</td></tr>
                                 </table>
+
+                                {{-- Passport photograph, top right --}}
+                                <div class="flex-shrink-0 text-center ms-md-auto">
+                                    @if ($agent->passport_photograph && Auth::guard('admin')->user()?->hasPermission('manage-agents'))
+                                        <a href="#" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.agentApprovals.download.passport', ['id' => encrypt($agent->id)]) }}" data-preview-title="Passport Photograph" title="View larger">
+                                            <img src="{{ route('admin.agentApprovals.download.passport', ['id' => encrypt($agent->id)]) }}" alt="Passport photograph of {{ $agent->fullname }}" class="rounded border" style="width: 150px; height: 180px; object-fit: cover;">
+                                        </a>
+                                    @else
+                                        <div class="rounded border bg-light d-flex align-items-center justify-content-center text-muted small" style="width: 150px; height: 180px;">
+                                            {{ $agent->passport_photograph ? 'Photo hidden' : 'No photo' }}
+                                        </div>
+                                    @endif
+                                    <div class="text-muted small mt-1">Passport Photograph</div>
+                                </div>
+                                </div>
 
                                 {{-- Identity documents submitted at registration (same files as on Agent Approvals) --}}
                                 <h4 class="mt-4 mb-2">Identity Verification</h4>

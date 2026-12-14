@@ -41,6 +41,7 @@ class AdminAgentApprovalController extends Controller
         }
 
         $item->approval_status = 'approved';
+        $item->status = 'active'; // approval is what lets the agent log in
         $item->approved_by = Auth::guard('admin')->user()->id;
         $item->approved_at = now();
         $item->rejection_reason = null;
@@ -72,6 +73,7 @@ class AdminAgentApprovalController extends Controller
         }
 
         $item->approval_status = 'rejected';
+        $item->status = 'rejected';
         $item->approved_by = Auth::guard('admin')->user()->id;
         $item->approved_at = now();
         $item->rejection_reason = $request->input('rejection_reason');

@@ -45,6 +45,11 @@ class AgentLoginController extends Controller
                 return back()->withErrors(['error' => 'Your agent application was not approved. Reason: ' . $agent->rejection_reason]);
             }
 
+            if ($agent->status === 'pending') {
+                Auth::guard('agent')->logout();
+                return back()->withErrors(['error' => 'Your agent account is pending approval. You will be notified by email once it is active.']);
+            }
+
             if ($agent->status !== 'active') {
                 Auth::guard('agent')->logout();
                 return back()->withErrors(['error' => 'Your agent account has been suspended. Please contact support.']);

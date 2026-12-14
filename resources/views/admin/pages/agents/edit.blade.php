@@ -110,8 +110,13 @@
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Status</label>
                                             <select  class="form-select" name="status" id="status-select">
+                                                @if ($items->approval_status !== 'approved')
+                                                    {{-- Activation happens by approving the application on Agent Approvals. --}}
+                                                    <option value="{{ $items->status }}" selected>{{ $items->status === 'rejected' ? 'Rejected' : 'Pending Approval' }}</option>
+                                                @else
                                                 <option value="active" @if ($items->status == 'active') selected @endif>Active</option>
-                                                <option value="disable" @if ($items->status == 'disable') selected @endif>Disable</option>
+                                                <option value="disable" @if ($items->status == 'disable') selected @endif>Suspended</option>
+                                                @endif
                                                 <option value="delete" @if ($items->status == 'delete') selected @endif>Delete</option>
                                             </select>
                                         </div> 
