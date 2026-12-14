@@ -30,9 +30,12 @@ class ReconcileMigrations extends Command
     {
         $migrationsTable = config('database.migrations');
         $recorded = DB::table($migrationsTable)->pluck('migration')->all();
-        $files = collect(glob(database_path('migrations/*.php')))
+        // The app's own migrations plus those registered by packages (e.g. Sanctum).
+        $paths = array_merge([database_path('migrations')], app('migrator')->paths());
+        $files = collect($paths)
+            ->flatMap(fn ($dir) => glob(rtrim($dir, '/') . '/*.php') ?: [])
             ->map(fn ($path) => basename($path, '.php'))
-            ->sort()->values();
+            ->unique()->sort()->values();
 
         $checks = $this->checks();
         $rows = [];
