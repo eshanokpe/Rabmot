@@ -185,7 +185,7 @@
             
             @foreach($cartItems as $item)
                 @php
-                    $processType = $item->model->process_type;
+                    $processType = $item->model->process_type ?? $item->name;
                 @endphp
             
                 @unless(in_array($processType, $processTypes))
@@ -209,6 +209,14 @@
             <tbody>
                 @if ($cartItems && count($cartItems) > 0)
                     @foreach ($cartItems as $item)
+                        @if (!$item->model)
+                            {{-- The application record couldn't be found: still list the line. --}}
+                            <tr>
+                                <td class="col-md-9">{{ $item->name }}</td>
+                                <td class="col-md-3">₦{{ number_format($item->subtotal, 2, '.',',') }}</td>
+                            </tr>
+                            @continue
+                        @endif
                         <tr>
                             <td class="col-md-9">
                                 @if($item->model->process_type == 'Other Permit')
@@ -216,7 +224,7 @@
                                 @endif
                                 
                                 @if($item->model->process_type == 'New Driver License')
-                                    Validity:{{$newdriverlicense->lengthofyear}}
+                                    Validity:{{ $item->model->lengthofyear ?? ($newdriverlicense->lengthofyear ?? '') }}
                                 @endif
                                  
                                 @if($item->model->process_type == 'Change of Ownership')

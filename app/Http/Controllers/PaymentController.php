@@ -105,16 +105,20 @@ class PaymentController extends Controller
                 $invoiceCount = PaymentModel::whereDate('created_at', Carbon::today())->count() + 1;
                 $invoiceNumber = $invoiceDate . str_pad($invoiceCount, 3, '0', STR_PAD_LEFT);
 
-                // Get application data based on service type
-                $application = match(true) {
-                    $process_type === 'New Driver License'                       => NewDriverLicense::where('process_id', $process_id)->first(),
-                    $process_type === 'New Vehicle Registration (Lagos)'         => VehicleRegistration::where('process_id', $process_id)->first(),
-                    $process_type === 'Change of Ownership & Re-Registration'   => ChangeOfOwnership::where('process_id', $process_id)->first(),
-                    $process_type === "International Driver's License"           => InternationalDriverLicense::where('process_id', $process_id)->first(),
-                    $process_type === "Dealer's Plate Number"                   => DealerPlateNumber::where('process_id', $process_id)->first(),
-                    $process_type === 'Vehicle Papers Renewal'                  => VehiclePaperRenewal::where('process_id', $process_id)->first(),
-                    default => null
-                };
+                // Find the application by its process ID. Matching on the service name
+                // failed because checkout and the homepage forms name services differently.
+                $application = \App\Support\ProcessTypeRecords::findByProcessId($process_id);
+
+                // Dashboard checkouts invoice every item in the cart; the homepage forms
+                // pay for a single application.
+                $invoiceItems = Cart::count() > 0
+                    ? Cart::content()
+                    : collect([(object)[
+                        'name'     => $process_type,
+                        'price'    => $amount,
+                        'subtotal' => $amount,
+                        'model'    => $application,
+                    ]]);
 
                 Mail::to($email)->send(new InvoiceMail(
                     $orderNo,
@@ -122,12 +126,7 @@ class PaymentController extends Controller
                     $email,
                     $phone,
                     [],
-                    collect([(object)[
-                        'name'     => $process_type,
-                        'price'    => $amount,
-                        'subtotal' => $amount,
-                        'model'    => $application,
-                    ]]),
+                    $invoiceItems,
                     $amount,
                     $invoiceNumber,
                     Carbon::now()->format('M d, Y'),

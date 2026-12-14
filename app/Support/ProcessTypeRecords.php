@@ -297,6 +297,21 @@ class ProcessTypeRecords
         }
     }
 
+    /** The service record (driver's licence, renewal, ...) with this process ID, whatever its type. */
+    public static function findByProcessId(?string $processId)
+    {
+        if (!$processId) {
+            return null;
+        }
+        foreach (self::services() as $config) {
+            if ($record = $config['model']::where('process_id', $processId)->first()) {
+                return $record;
+            }
+        }
+
+        return null;
+    }
+
     public static function get(string $service): ?array
     {
         return self::services()[$service] ?? null;
