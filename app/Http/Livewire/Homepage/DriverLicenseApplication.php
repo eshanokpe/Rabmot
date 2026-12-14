@@ -226,7 +226,7 @@ class DriverLicenseApplication extends Component
             'height'                   => $this->height,
             'nextofkinphonenumber'     => $this->nok_phone,
             'totalamount'              => $this->total,
-            'payment_status'           => 0,
+            'payment_status'           => 'pending',
             'status'                   => 'pending',
         ]);
 

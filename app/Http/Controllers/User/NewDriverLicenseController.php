@@ -109,7 +109,7 @@ class NewDriverLicenseController extends Controller
                 'nextofkinname'         => $validated['nextofkinName'],
                 'nextofkinphonenumber'  => $validated['phoneNextofkinName'],
                 'address'               => $validated['contactAddress'],
-                'payment_status'        => 0,
+                'payment_status'        => 'pending',
                 'totalamount'           => $validated['totalAmount'],
             ]);
 

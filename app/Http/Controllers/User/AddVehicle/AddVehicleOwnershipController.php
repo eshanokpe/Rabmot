@@ -313,7 +313,7 @@ class AddVehicleOwnershipController extends Controller
             'hacneypermit' => $hackneyPermit,
             'platenumber' => $plateType,
 
-            'payment_status' => 0.00,
+            'payment_status' => 'pending',
             'totalamount' => $totalAmount,
         ]);
         $users = ChangeOfOwnership::where('process_id', $processId)->first();

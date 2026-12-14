@@ -239,6 +239,64 @@ class ProcessTypeRecords
         return self::statusesFor([$record->process_id])[$record->process_id] ?? self::NOT_STARTED;
     }
 
+    public const PAYMENT_STATUSES = [
+        'paid' => ['key' => 'paid', 'label' => 'Paid', 'badge' => 'bg-success-lt'],
+        'pending' => ['key' => 'pending', 'label' => 'Pending', 'badge' => 'bg-warning-lt'],
+    ];
+
+    /**
+     * Process IDs (from the given list) that have proof of payment: a successful
+     * gateway payment, a process history (only created after a successful
+     * payment) or a paid order. The payment_status columns on the service
+     * tables were not kept up to date, so they can't be trusted on their own.
+     */
+    public static function paidProcessIds(iterable $processIds): array
+    {
+        $ids = collect($processIds)->filter()->unique()->values();
+        $paid = [];
+        foreach ($ids->chunk(500) as $chunk) {
+            $chunk = $chunk->all();
+            foreach (\App\Models\PaymentModel::whereIn('process_id', $chunk)->where('status', 'Successful')->pluck('process_id') as $id) {
+                $paid[$id] = true;
+            }
+            foreach (\App\Models\ProcessHistory::whereIn('process_id', $chunk)->pluck('process_id') as $id) {
+                $paid[$id] = true;
+            }
+            foreach (\App\Models\Order::whereIn('process_id', $chunk)->where('status', 'paid')->pluck('process_id') as $id) {
+                $paid[$id] = true;
+            }
+        }
+
+        return $paid;
+    }
+
+    /** Paid/Pending badge data for a record; $paidIds comes from paidProcessIds(). */
+    public static function paymentStatusFor($record, ?array $paidIds = null): array
+    {
+        $paidIds ??= self::paidProcessIds([$record->process_id]);
+        $isPaid = strtolower((string) $record->payment_status) === 'paid'
+            || isset($paidIds[$record->process_id]);
+
+        return self::PAYMENT_STATUSES[$isPaid ? 'paid' : 'pending'];
+    }
+
+    /**
+     * Mark a request as paid on whichever service table holds this process ID.
+     * Doesn't depend on the process type name, which differs between flows.
+     */
+    public static function markPaid(?string $processId): void
+    {
+        if (!$processId) {
+            return;
+        }
+        foreach (self::services() as $config) {
+            $model = new $config['model'];
+            if (\Illuminate\Support\Facades\Schema::hasColumn($model->getTable(), 'payment_status')) {
+                $config['model']::where('process_id', $processId)->update(['payment_status' => 'paid']);
+            }
+        }
+    }
+
     public static function get(string $service): ?array
     {
         return self::services()[$service] ?? null;

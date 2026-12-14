@@ -227,7 +227,7 @@ class ChangeOfOwnershipService extends Component
                 'chassis_image'        => $chassisImgPath,
                 'nin_slip'             => $ninPath,
                 'totalamount'          => $this->totalamount,
-                'payment_status'       => 'unpaid',
+                'payment_status'       => 'pending',
                 'status'               => 'pending',
             ]);
 

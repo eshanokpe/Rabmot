@@ -203,7 +203,7 @@ class NewVehicleRegistration extends Component
                 'user_email'           => $this->email,
                 'userType'             => $this->is_authenticated ? 'user' : 'guest',
                 'totalamount'          => $this->total,
-                'payment_status'       => 'unpaid',
+                'payment_status'       => 'pending',
                 'status'               => 'pending',
 
                 'fullname'             => trim($this->surname . ' ' . $this->firstname . ' ' . $this->othername),

@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <link rel="shortcut icon" href="{{ asset('assets/img/fav.png')}}">
-    <title>Rabmot Automoblie and Licensing</title>
+    <title>{{ $__env->hasSection('title') ? trim($__env->yieldContent('title')).' | Rabmot' : 'Rabmot | Vehicle Registration & Licence Renewal in Nigeria' }}</title>
+    <meta name="description" content="@yield('meta_description', 'Genuine car registration, licence renewal, and proof of ownership, delivered to your door anywhere in Nigeria.')">
 
     <!-- Core Styles -->
     <link rel="stylesheet" href="{{ asset('assets/bootstrap-5.0.2/dist/css/bootstrap.min.css')}}">

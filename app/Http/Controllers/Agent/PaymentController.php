@@ -150,6 +150,13 @@ class PaymentController extends Controller{
             $payment = PaymentModel::where('paymentReference', $ref_id)->firstOrFail();
             $payment->trans_id = $trans_id;
             $payment->status = $status;
+            $payment->save();
+
+            Order::where('order_number', $payment->orderNo)->update(['status' => 'paid']);
+            \App\Support\ProcessTypeRecords::markPaid($payment->process_id);
+            foreach ($cartItems as $cartItem) {
+                \App\Support\ProcessTypeRecords::markPaid($cartItem->model->process_id ?? null);
+            }
 
             $commissionService = new AgentReferralCommissionService();
             $commissionRate = null;

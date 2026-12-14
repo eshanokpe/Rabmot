@@ -77,11 +77,7 @@
                                         <td>{{ $document->applicant ?: '—' }}</td>
                                         <td>{{ $document->email ?: '—' }}</td>
                                         <td>
-                                            @if ($document->payment_status)
-                                                <span class="badge bg-success-lt">{{ ucfirst($document->payment_status) }}</span>
-                                            @else
-                                                <span class="text-muted">—</span>
-                                            @endif
+                                            <span class="badge {{ $document->payment['badge'] }}">{{ $document->payment['label'] }}</span>
                                         </td>
                                         <td class="text-end">
                                             {{ $document->amount !== null ? '₦'.number_format((float) $document->amount, 2) : '—' }}

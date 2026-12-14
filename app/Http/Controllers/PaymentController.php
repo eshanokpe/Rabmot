@@ -192,6 +192,10 @@ class PaymentController extends Controller
                     break;
             }
 
+            // The switch above only matches the homepage flow's process type names;
+            // dashboard checkouts use different names, so also mark by process ID.
+            \App\Support\ProcessTypeRecords::markPaid($payment->process_id);
+
             // Resolve owning user (may be null for guests)
             $ownerUser = User::where('email', $payment->email)->first();
 
@@ -225,8 +229,9 @@ class PaymentController extends Controller
                     'fullname'    => $payment->full_name,
                     'email'       => $payment->email,
                     'phone'       => $phone,
-                    'password'    => bcrypt($tempPassword),
-                    'email_token' => Str::random(60),
+                    'password'          => bcrypt($tempPassword),
+                    'email_token'       => Str::random(60),
+                    'created_by_system' => true,
                 ]);
 
                 $accountCreated = true;
@@ -241,7 +246,8 @@ class PaymentController extends Controller
                         $tempPassword,
                         $payment->process_type,
                         $payment->process_id,
-                        $payment->amount
+                        $payment->amount,
+                        $ownerUser->email_token
                     ));
                 } catch (Exception $e) {
                     \Log::warning('Welcome credentials email failed: ' . $e->getMessage());

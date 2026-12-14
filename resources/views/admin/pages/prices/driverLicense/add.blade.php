@@ -13,10 +13,11 @@
                             Master Admin
                         </h2>
                     </div>
-                    <div class="text-end col-6">
-                        <a href="{{ route("admin.newDriverLicense.index") }}" class="btn btn-primary">
-                           View Driver License Price
-                        </a> 
+                    <div class="col-auto ms-auto d-print-none" data-back-top>
+                        <a href="{{ route('admin.newDriverLicense.index') }}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg>
+                            Back
+                        </a>
                     </div>
                 </div>
             </div>

@@ -18,8 +18,9 @@ class WelcomeWithCredentialsMail extends Mailable
     public $processType;
     public $processId;
     public $amount;
+    public $emailToken;
 
-    public function __construct($fullname, $email, $tempPassword, $processType, $processId, $amount)
+    public function __construct($fullname, $email, $tempPassword, $processType, $processId, $amount, $emailToken = null)
     {
         $this->fullname      = $fullname;
         $this->email         = $email;
@@ -27,6 +28,7 @@ class WelcomeWithCredentialsMail extends Mailable
         $this->processType   = $processType;
         $this->processId     = $processId;
         $this->amount        = $amount;
+        $this->emailToken    = $emailToken;
     }
 
     public function build()
@@ -41,6 +43,7 @@ class WelcomeWithCredentialsMail extends Mailable
                 'processType'  => $this->processType,
                 'processId'    => $this->processId,
                 'amount'       => $this->amount,
+                'verifyUrl'    => $this->emailToken ? url('/verifyemail/' . $this->emailToken) : null,
             ]);
     }
 }

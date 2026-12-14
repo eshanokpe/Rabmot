@@ -16,44 +16,26 @@ class DynamicSlider extends Component
         $this->slides = [
             [
                 'image' => 'assets/img/Car_11.png',
-                'title' => 'REGISTER AND RENEW YOUR GENUINE CAR PAPERS WITHIN',
-                'highlight' => '72 HOURS',
-                'subtitle' => '(With free doorstep delivery)',
                 'bg_image' => 'assets-slide/img/bg/bg-01.png'
             ],
             [
                 'image' => 'assets/img/Car_22.png',
-                'title' => 'REGISTER AND RENEW YOUR GENUINE CAR PAPERS WITHIN',
-                'highlight' => '72 HOURS',
-                'subtitle' => '(With free doorstep delivery)',
                 'bg_image' => 'assets-slide/img/bg/bg-01.png'
             ],
             [
                 'image' => 'assets/img/Car_33.png',
-                'title' => 'REGISTER AND RENEW YOUR GENUINE CAR PAPERS WITHIN',
-                'highlight' => '72 HOURS',
-                'subtitle' => '(With free doorstep delivery)',
                 'bg_image' => 'assets-slide/img/bg/bg-01.png'
             ],
             [
                 'image' => 'assets/img/Car_44.png',
-                'title' => 'REGISTER AND RENEW YOUR GENUINE CAR PAPERS WITHIN',
-                'highlight' => '72 HOURS',
-                'subtitle' => '(With free doorstep delivery)',
                 'bg_image' => 'assets-slide/img/bg/bg-01.png'
             ],
             [
                 'image' => 'assets/img/Car_55.png',
-                'title' => 'REGISTER AND RENEW YOUR GENUINE CAR PAPERS WITHIN',
-                'highlight' => '72 HOURS',
-                'subtitle' => '(With free doorstep delivery)',
                 'bg_image' => 'assets-slide/img/bg/bg-01.png'
             ],
             [
                 'image' => 'assets/img/Car_66.png',
-                'title' => 'REGISTER AND RENEW YOUR GENUINE CAR PAPERS WITHIN',
-                'highlight' => '72 HOURS',
-                'subtitle' => '(With free doorstep delivery)',
                 'bg_image' => 'assets-slide/img/bg/bg-01.png'
             ],
         ];

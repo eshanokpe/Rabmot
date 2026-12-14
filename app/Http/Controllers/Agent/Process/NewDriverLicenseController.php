@@ -118,7 +118,7 @@ class NewDriverLicenseController extends Controller
                 'nextofkinname' => $nextofkinName,
                 'nextofkinphonenumber' => $phoneNextofkinName,
                 'address' => $contactAddress,
-                'payment_status' => 0.00,
+                'payment_status' => 'pending',
                 'totalamount' => $totalAmount,
             ]); 
 

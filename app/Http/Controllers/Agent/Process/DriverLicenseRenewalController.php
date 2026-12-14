@@ -100,7 +100,7 @@ class DriverLicenseRenewalController extends Controller
                 'phone' => $phoneNumber,
                 'address' => $contactAddress,
                 'document' => isset($expiredPath) ? 'driverLicenseRenewal/' . $expiredPath : null,
-                'payment_status' => 0.00,
+                'payment_status' => 'pending',
                 'totalAmount' => $totalAmount
             ]);
 

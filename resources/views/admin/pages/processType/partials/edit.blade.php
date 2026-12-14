@@ -13,6 +13,7 @@
     $lastEdited = \App\Http\Controllers\Admin\AdminProcessTypeController::lastEditedLabel($items);
     $openEdit = $canEdit && ($errors->any() || session()->hasOldInput());
     $processStatus = ProcessTypeRecords::statusFor($items);
+    $paymentStatus = ProcessTypeRecords::paymentStatusFor($items);
     $canViewOrders = $editAdmin && $editAdmin->hasPermission('view-orders');
 @endphp
 
@@ -38,6 +39,8 @@
     @elseif ($processStatus['key'] === 'none')
         <span class="text-muted small">This request hasn't entered processing yet.</span>
     @endif
+    <span class="text-muted ms-2">Payment:</span>
+    <span class="badge {{ $paymentStatus['badge'] }}">{{ $paymentStatus['label'] }}</span>
     @if ($lastEdited)
         <span class="text-muted small">· {{ $lastEdited }}</span>
     @endif

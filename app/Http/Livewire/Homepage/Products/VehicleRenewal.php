@@ -288,7 +288,7 @@ class VehicleRenewal extends Component
                 'vehicleInspectionPickanddrop'=> $paths['inspection'] ?? null,
                 'proofOfOwnership'            => $paths['ownership'] ?? null,
                 'policeCMRIS'                 => $paths['cmris'] ?? null,
-                'payment_status'              => 'unpaid',
+                'payment_status'              => 'pending',
                 'totalamount'                 => $this->total,
             ]);
 

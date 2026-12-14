@@ -210,25 +210,8 @@
                                         </div>
 
                                         <div class="mb-3 col-3">
-                                            <label class="form-label">Status</label>
-                                            <p>
-                                                @if( $items->payment_status == '0')
-                                                <h4><center><span class="badge badge-secondary pending">Pending</span></center></h4>
-                                                {{-- <div class="order-status pending">Pending</div> --}}
-                                                @endif
-                                                @if( $items->payment_status == '1')
-                                                    <h4><center><span class="badge badge-secondary processing">Processing</span></center></h4>
-                                                @endif
-                                                @if( $items->payment_status == '2')
-                                                    <h4><center><span class="badge badge-success ready">Ready for Delivery</span></center></h4>
-                                                @endif
-                                                @if( $items->payment_status == '3')
-                                                    <h4><center><span class="badge badge-primary delivery">Delivered</span></center></h4>
-                                                @endif
-                                                @if( $items->payment_status == '4')
-                                                    <h4><center><span class="badge badge-primary delivered ">Delivered</span></center></h4>
-                                                @endif
-                                            </p>
+                                            <label class="form-label">Payment Status</label>
+                                            <input type="text" class="form-control" autocomplete="off" value="{{ \App\Support\ProcessTypeRecords::paymentStatusFor($items)['label'] }}" disabled/>
                                         </div>
                                        
     

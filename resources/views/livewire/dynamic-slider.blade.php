@@ -8,67 +8,72 @@
     @touchend="handleTouchEnd()"
 >
     <div class="relative w-full h-screen">
-        <!-- Slides -->
-        <template x-for="(slide, index) in slides" :key="index">
-            <div 
+        <!-- Rotating backgrounds -->
+        <template x-for="(slide, index) in slides" :key="'bg-' + index">
+            <div
                 x-show="currentSlide === index"
                 x-transition:enter="transition ease-out duration-700"
-                x-transition:enter-start="opacity-0 scale-95"
-                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:enter-start="opacity-0"
+                x-transition:enter-end="opacity-100"
                 x-transition:leave="transition ease-in duration-400"
-                x-transition:leave-start="opacity-100 scale-100"
-                x-transition:leave-end="opacity-0 scale-95"
-                class="absolute inset-0 w-full h-full will-change-transform"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                class="absolute inset-0 w-full h-full"
                 :style="`background-image: url('${slide.bg_image}'); background-size: cover; background-position: center center;`"
             >
                 <!-- Brand Color Overlay with gradient -->
                 <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(20, 36, 68, 0.92) 0%, rgba(20, 36, 68, 0.70) 40%, rgba(20, 36, 68, 0.30) 70%, transparent 100%);"></div>
-                
-                <!-- Content Container -->
-                <div class="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-10 items-center w-full">
-                        <!-- Left Text Content -->
-                        <div class="text-white space-y-7 md:space-y-8 max-w-5xl pl-8 sm:pl-14 md:pl-15 lg:pl-3">
-                            <div class="space-y-5">
-                                <h3 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight tracking-tight">
-                                    <span x-text="slide.title"></span>
-                                </h3>
-                                
-                                <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-5xl font-extrabold leading-none">
-                                    <span style="color: #142444;" class=" drop-shadow-lg" x-text="slide.highlight"></span>
-                                </h1>
-                            </div>
-
-                            <p class="text-lg sm:text-xl md:text-2xl lg:text-2xl font-light text-gray-100 leading-relaxed" x-text="slide.subtitle"></p>
-
-                            <div class="pt-3">
-                                @if(auth()->check())
-                                    <a href="{{ route('home') }}" 
-                                       class=" md:text-1xl inline-block px-2 py-3 bg-white hover:bg-yellow-400 active:bg-yellow-600 text-[#142444] font-semibold text-lg rounded-xl transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] shadow-lg hover:shadow-yellow-500/25">
-                                        View Dashboard
-                                    </a>
-                                @else
-                                    <a href="{{ route('signup') }}" 
-                                       class="md:text-1xl inline-block px-2 py-3 bg-white hover:bg-yellow-400 active:bg-yellow-600 text-[#142444] font-semibold text-lg rounded-xl transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] shadow-lg hover:shadow-yellow-500/25">
-                                        Sign Up Now
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-
-                        <!-- Right Floating Image -->
-                        <div class="flex justify-center items-center w-full">
-                            <img 
-                                :src="'{{ asset('') }}' + slide.image" 
-                                alt="Featured Image"
-                                loading="lazy"
-                                class="w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl object-contain drop-shadow-2xl animate-bounce-slow"
-                            >
-                        </div>
-                    </div>
-                </div>
             </div>
         </template>
+
+        <!-- Content Container -->
+        <div class="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-10 items-center w-full">
+                <!-- Left Text Content: rendered in the HTML (not by JavaScript) so search engines can read it -->
+                <div class="text-white space-y-6 md:space-y-7 max-w-5xl pl-8 sm:pl-14 md:pl-15 lg:pl-3">
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+                        Register, Renew &amp; Collect Your Vehicle Documents in <span class="text-yellow-400 whitespace-nowrap">72 Hours</span>
+                    </h1>
+
+                    <p class="text-md sm:text-lg md:text-xl font-light text-gray-100 leading-relaxed">
+                        Genuine car registration, licence renewal, and proof of ownership, delivered to your door anywhere in Nigeria.
+                    </p>
+
+                    <p>
+                        <span class="inline-block italic text-sm sm:text-base font-medium text-white px-4 py-2 rounded-full" style="background-color: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25);">
+                            Free doorstep delivery. No queues. No stress.
+                        </span>
+                    </p>
+
+                    <div class="pt-2">
+                        <a href="{{ auth()->check() ? route('home') : route('signup') }}"
+                           class="inline-block px-8 py-3 bg-white hover:bg-yellow-400 active:bg-yellow-600 text-[#142444] font-semibold text-lg rounded-xl transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] shadow-lg hover:shadow-yellow-500/25">
+                            Get Started
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Floating Image (rotates with the slides) -->
+                <div class="grid justify-items-center items-center w-full">
+                    <template x-for="(slide, index) in slides" :key="'img-' + index">
+                        <img
+                            x-show="currentSlide === index"
+                            x-transition:enter="transition ease-out duration-700"
+                            x-transition:enter-start="opacity-0 scale-95"
+                            x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-400"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-95"
+                            :src="'{{ asset('') }}' + slide.image"
+                            alt="Vehicle documents delivered to your door"
+                            loading="lazy"
+                            style="grid-area: 1 / 1;"
+                            class="w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-xl object-contain drop-shadow-2xl animate-bounce-slow"
+                        >
+                    </template>
+                </div>
+            </div>
+        </div>
 
         <!-- Previous Arrow - Brand Color -->
         <button 

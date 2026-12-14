@@ -232,7 +232,7 @@ class DealerPlateNumber extends Component
                 'passport'         => $passportPath,
                 'caccertificate'   => $cacPath,
                 'companyletterhead'=> $letterheadPath,
-                'payment_status'   => 'unpaid',
+                'payment_status'   => 'pending',
                 'totalamount'      => $this->total,
             ]);
 

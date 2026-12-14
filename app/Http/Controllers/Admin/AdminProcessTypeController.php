@@ -81,6 +81,7 @@ class AdminProcessTypeController extends Controller
             $recordsByService[$service['key']] = $service['model']::query()->get();
         }
         $statuses = ProcessTypeRecords::statusesFor(collect($recordsByService)->collapse()->pluck('process_id'));
+        $paidIds = ProcessTypeRecords::paidProcessIds(collect($recordsByService)->collapse()->pluck('process_id'));
 
         foreach ($services as $service) {
             $records = $recordsByService[$service['key']];
@@ -99,7 +100,7 @@ class AdminProcessTypeController extends Controller
                     'process_type' => $record->process_type ?: $service['label'],
                     'applicant' => $record->fullname ?: ($fullName ?: null),
                     'email' => $record->user_email ?: $record->email ?: $record->emailaddress,
-                    'payment_status' => $record->payment_status,
+                    'payment' => ProcessTypeRecords::paymentStatusFor($record, $paidIds),
                     'status' => $statuses[$record->process_id] ?? ProcessTypeRecords::NOT_STARTED,
                     'amount' => $record->totalamount ?? $record->totalAmount ?? $record->amount,
                     'created_at' => $record->created_at,

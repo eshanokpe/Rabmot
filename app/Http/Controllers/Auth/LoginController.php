@@ -64,7 +64,8 @@ class LoginController extends Controller
             }
 
             // Check if the user's email is verified
-            if ($user->verified == 0) {
+            // Accounts Rabmot created for the customer may log in before verifying.
+            if ($user->verified == 0 && !$user->created_by_system) {
                 Auth::logout();
                 return back()->withErrors([
                     'email' => 'Please verify your account before logging in.',
@@ -139,7 +140,8 @@ class LoginController extends Controller
             ]);
         }
 
-        if (!$user->verified) {
+        // Accounts Rabmot created for the customer may log in before verifying.
+        if (!$user->verified && !$user->created_by_system) {
             Auth::logout();
             return back()->withErrors([
                 'email' => 'Please verify your account before logging in.',

@@ -2,7 +2,6 @@
 
 namespace App\Http\Livewire\Homepage\Products\Concerns;
 
-use App\Mail\EmailVerification;
 use App\Mail\WelcomeWithCredentialsMail;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -44,11 +43,12 @@ trait ResolvesApplicantAccount
         $tempPassword = Str::random(10);
 
         $user = User::create([
-            'fullname'    => $fullname,
-            'email'       => $email,
-            'phone'       => $phone,
-            'password'    => bcrypt($tempPassword),
-            'email_token' => Str::random(60),
+            'fullname'          => $fullname,
+            'email'             => $email,
+            'phone'             => $phone,
+            'password'          => bcrypt($tempPassword),
+            'email_token'       => Str::random(60),
+            'created_by_system' => true,
         ]);
 
         try {
@@ -58,16 +58,11 @@ trait ResolvesApplicantAccount
                 $tempPassword,
                 $processType,
                 $processId,
-                $amount
+                $amount,
+                $user->email_token
             ));
         } catch (\Exception $e) {
             \Log::warning('Welcome credentials email failed: ' . $e->getMessage());
-        }
-
-        try {
-            Mail::to($email)->send(new EmailVerification($user));
-        } catch (\Exception $e) {
-            \Log::warning('Verification email failed: ' . $e->getMessage());
         }
 
         return $user->id;

@@ -147,12 +147,7 @@
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Payment Status</label>
-                                            <select disabled class="form-select" id="select-option" name="status">
-                                                <option value="0" @if ($items->payment_status == 0) selected @endif>Pending</option>
-                                                <option value="1" @if ($items->payment_status == 1) selected @endif>Processing</option>
-                                                <option value="2" @if ($items->payment_status == 2) selected @endif>Ready for Delivery</option>
-                                                <option value="3" @if ($items->payment_status == 3) selected @endif>Delivered</option>
-                                            </select>  
+                                            <input type="text" class="form-control" autocomplete="off" value="{{ \App\Support\ProcessTypeRecords::paymentStatusFor($items)['label'] }}" disabled/>
                                         </div>
                                         <div class="mb-3 col-3">
                                             <label class="form-label">Total Amount</label>

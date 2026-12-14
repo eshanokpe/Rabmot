@@ -110,7 +110,7 @@ class DealerPlateNumberContoller extends Controller
                 'caccertificate' => isset($cacPath) ? 'dealerPlateNumber/' . $cacPath : null,
                 'passport' => isset($passportPath) ? 'dealerPlateNumber/' . $passportPath : null,
                 'companyletterhead' => isset($letterheadPath) ? 'dealerPlateNumber/' . $letterheadPath : null,
-                'payment_status' => 0.0,
+                'payment_status' => 'pending',
                 'totalamount' => $totalAmount,
             ]);
             $users = DealerPlateNumber::where('process_id', $processId)->first();

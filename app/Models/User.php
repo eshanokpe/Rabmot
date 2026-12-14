@@ -24,6 +24,7 @@ class User extends Authenticatable
         'email',
         'email_token',
         'verified',
+        'created_by_system',
         'phone',
         'address',
         'profile_image',
