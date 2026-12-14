@@ -140,5 +140,9 @@ $(function () {
 });
 
 /* perfect scrol bar */
-new PerfectScrollbar('.header-message-list');
-new PerfectScrollbar('.header-notifications-list');
+// Only attach the custom scrollbars where these lists exist on the page.
+['.header-message-list', '.header-notifications-list'].forEach(function (selector) {
+	if (window.PerfectScrollbar && document.querySelector(selector)) {
+		new PerfectScrollbar(selector);
+	}
+});
