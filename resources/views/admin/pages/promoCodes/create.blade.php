@@ -10,8 +10,7 @@
                             Overview
                         </div>
                         <h2 class="page-title">
-                            Create Promocode
-
+                            Create Promo code
                         </h2>
                     </div>
                     <div class="text-end col-6"> 
@@ -105,8 +104,8 @@
                                                 <input type="datetime-local" name="end_datetime" class="form-control" placeholder="State Name" autocomplete="off" required/>
                                             </div>
                                             <div class="mb-3 col-12">
-                                                <label class="form-label required">Usage Limit (Optional)</label>
-                                                <input type="number" name="usage_limit" class="form-control" placeholder="Usage Limit (Optional)" autocomplete="off" required/>
+                                                <label class="form-label">Usage Limit (Optional)</label>
+                                                <input type="number" name="usage_limit" class="form-control" placeholder="Leave blank for unlimited uses" autocomplete="off" min="1"/>
                                             </div>
 
                                         </div>

@@ -106,8 +106,8 @@
                                                 <input type="datetime-local" name="end_datetime" class="form-control" placeholder="State Name" autocomplete="off" value="{{ old('end_datetime', $promoCode->end_datetime->format('Y-m-d\TH:i')) }}" required/>
                                             </div>
                                             <div class="mb-3 col-12">
-                                                <label class="form-label required">Usage Limit (Optional)</label>
-                                                <input type="number" name="usage_limit" class="form-control" placeholder="Usage Limit (Optional)" autocomplete="off" value="{{ old('usage_limit', $promoCode->usage_limit) }}" required/>
+                                                <label class="form-label">Usage Limit (Optional)</label>
+                                                <input type="number" name="usage_limit" class="form-control" placeholder="Leave blank for unlimited uses" autocomplete="off" value="{{ old('usage_limit', $promoCode->usage_limit) }}" min="1"/>
                                             </div>
                                             <div class="mb-3 col-12">
                                                 <label for="status">Status</label>
