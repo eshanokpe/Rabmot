@@ -58,12 +58,12 @@ class PaymentController extends Controller
         $transaction_ref = 'SB-' . strtoupper(bin2hex(random_bytes(6)));
  
         $payload = [
-            "amount"            => $amount,
+            "amount"            => number_format($amount, 2, '.', ''), // e.g. "35283.60"
             "callbackUrl"       => route('home.payment'),
             "country"           => "NG",
             "currency"          => "NGN",
             "email"             => $email,
-            "full_name"         => $fullname,
+            "fullName"          => $fullname,
             "paymentReference"  => $transaction_ref,
             "productType"       => $process_type,
             "productId"         => $process_id,

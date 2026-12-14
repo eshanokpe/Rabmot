@@ -42,12 +42,12 @@ class PaymentController extends Controller{
         $newdriverlicense = NewDriverLicense::where('process_id', $process_id)->first();
      
         $payload = [
-            "amount" =>  $floatNumber,
-            "callbackUrl" => "https://rabmotlicensing.com/agent/payment_callbackSeerbit", 
+            "amount" => number_format($floatNumber, 2, '.', ''), // e.g. "35283.60"
+            "callbackUrl" => route('agent.payment'), 
             "country" => "NG",
             "currency" => "NGN",
             "email" => $email,
-            'full_name' => $fullname,
+            "fullName" => $fullname,
             "paymentReference" => $transaction_ref,
             "productType" => $process_type,
             "productId" => $process_id,
