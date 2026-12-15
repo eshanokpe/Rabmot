@@ -87,19 +87,13 @@ class AgentLoginController extends Controller
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        $token = Str::random(64);
-        AgentPasswordModel::create([ 
-            'email' => $request->email,
-            'token' => $token,
-            'created_at' => Carbon::now()
-        ]);
-
-        $user = AgentPasswordModel::where('email', $request->email)->first();
-        $sendMail = new AgentEmailForgetPassword($user->email, $user->token);
+        // A fresh one-time link; any older link for this email stops working.
+        $token = AgentPasswordModel::issue($request->email, 'reset');
 
         try {
-            Mail::to($user->email)->send($sendMail);
-        } catch (\Exception $e) {
+            Mail::to($request->email)->send(new AgentEmailForgetPassword($request->email, $token, '60 minutes'));
+        } catch (\Throwable $e) {
+            \Log::error('Agent password reset email failed', ['email' => $request->email, 'error' => $e->getMessage()]);
             return redirect()->back()->withErrors(['email' => 'An unexpected error occurred. Please try again later.']);
         }
         return back()->with('success', 'Password reset email has been sent. Please check your email.');
@@ -107,12 +101,17 @@ class AgentLoginController extends Controller
 
     public function showResetPasswordForm($token)
     {
-        $passwordReset = AgentPasswordModel::where('token', $token)->first();
-        if (!$passwordReset) {
-            return response()->view('errors404'); // Or any other error view
+        $link = AgentPasswordModel::findValid($token);
+        if (!$link) {
+            return redirect()->route('agent.forgotpassword')->withErrors([
+                'email' => 'This password link has expired or has already been used. Enter your email to get a new one.',
+            ]);
         }
 
-        return view('auth.agent.agentResetPassword', ['token' => $token]);
+        return view('auth.agent.agentResetPassword', [
+            'token' => $token,
+            'isWelcome' => $link->purpose === 'welcome',
+        ]);
     }
 
     public function passwordUpdate(Request $request)
@@ -126,14 +125,14 @@ class AgentLoginController extends Controller
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        $passwordReset = AgentPasswordModel::where('token', $request->token)->first();
-
-        if (!$passwordReset) {
-            return redirect()->back()->withErrors(['token' => 'Invalid token.'])->withInput();
+        $link = AgentPasswordModel::findValid($request->token);
+        if (!$link) {
+            return redirect()->route('agent.forgotpassword')->withErrors([
+                'email' => 'This password link has expired or has already been used. Enter your email to get a new one.',
+            ]);
         }
 
-        $agent = Agent::where('email', $passwordReset->email)->first();
-
+        $agent = Agent::where('email', $link->email)->first();
         if (!$agent) {
             return redirect()->back()->withErrors(['email' => 'User not found.'])->withInput();
         }
@@ -141,7 +140,10 @@ class AgentLoginController extends Controller
         $agent->password = Hash::make($request->password);
         $agent->save();
 
-        return redirect()->back()->with('success', 'Password updated successfully. You can now login.');
+        // The link is single-use; drop it and any other outstanding links for this agent.
+        AgentPasswordModel::clearFor($link->email);
+
+        return redirect()->route('agent.login')->with('success', 'Your password has been set. You can now log in.');
     }
 
     public function logout(Request $request)

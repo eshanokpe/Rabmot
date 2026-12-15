@@ -101,6 +101,13 @@
                 <div class="menu-title">Profile</div>
             </a>
         </li>
+        <li>
+            <a href="{{ route('agent.changePassword') }}">
+                <div class="parent-icon icon-color-13"><i class="bx bx-lock-alt"></i>
+                </div>
+                <div class="menu-title">Change Password</div>
+            </a>
+        </li>
 
         {{-- <li>
             <a href="{{ route('topics.index') }}">

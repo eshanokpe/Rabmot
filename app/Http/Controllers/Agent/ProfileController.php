@@ -5,6 +5,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
 use App\Models\Agent;
+use App\Models\AgentPasswordModel;
+use Illuminate\Support\Facades\Hash;
 use Auth;
 
 class ProfileController extends Controller
@@ -106,4 +108,33 @@ class ProfileController extends Controller
     }
     
     
+
+    public function changePassword()
+    {
+        return view('agent.pages.profile.change-password');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $agent = Auth::guard('agent')->user();
+
+        $request->validate([
+            'current_password' => ['required', function ($attribute, $value, $fail) use ($agent) {
+                if (!Hash::check($value, $agent->password)) {
+                    $fail('Your current password is incorrect.');
+                }
+            }],
+            'password' => 'required|string|min:8|confirmed|different:current_password',
+        ], [
+            'password.different' => 'Your new password must be different from your current password.',
+        ]);
+
+        $agent->password = Hash::make($request->input('password'));
+        $agent->save();
+
+        // Any outstanding set/reset links are no longer needed.
+        AgentPasswordModel::clearFor($agent->email);
+
+        return redirect()->route('agent.changePassword')->with('success', 'Your password has been changed.');
+    }
 }

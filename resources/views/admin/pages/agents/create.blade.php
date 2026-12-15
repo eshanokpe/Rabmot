@@ -107,14 +107,11 @@
                                             </select>
                                         </div>
 
-                                        <div class="mb-3 col-6">
-                                            <label class="form-label">Password</label>
-                                            <input type="password" name="password" class="form-control" autocomplete="off" required/>
-                                        </div>
-                                        
-                                        <div class="mb-3 col-6">
-                                            <label class="form-label">Confirm Password</label>
-                                            <input type="password" name="cpassword" class="form-control" autocomplete="off" required/>
+                                        <div class="mb-3 col-12">
+                                            <div class="alert alert-info mb-0">
+                                                No password is needed here. The agent will receive a welcome email with a link to set their own password
+                                                (valid for {{ \App\Models\AgentPasswordModel::lifetimeHours('welcome') }} hours).
+                                            </div>
                                         </div>
 
                                         {{-- Same identity documents an agent uploads when registering themselves --}}

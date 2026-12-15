@@ -50,7 +50,10 @@
       
                 <div class="card-body">
       
-                  <h2 class="h2 text-center mb-4">Agent Reset Password</h2>
+                  <h2 class="h2 text-center mb-2">{{ ($isWelcome ?? false) ? 'Set Your Password' : 'Agent Reset Password' }}</h2>
+                  @if ($isWelcome ?? false)
+                    <p class="text-center text-muted mb-4">Welcome to Rabmot! Choose a password for your agent account. You will use it with your email address to log in.</p>
+                  @endif
                     
                     @if ($errors->any())
                         <div class="alert alert-danger" id="error-alert">
@@ -161,7 +164,7 @@
       
                     <div class="form-footer">
       
-                      <button type="submit" class="btn btn-primary w-100">Reset Password</button>
+                      <button type="submit" class="btn btn-primary w-100">{{ ($isWelcome ?? false) ? 'Set Password' : 'Reset Password' }}</button>
       
                     </div>
                     <div class="text-center pt-3">

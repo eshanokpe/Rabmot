@@ -67,8 +67,6 @@ class AdminAgentManagementController extends Controller
             'email' => 'required|string|email|max:255|unique:agents,email',
             'fullname' => 'required',
             'phone_no' => 'nullable',
-            'password' => 'required|string|min:7',
-            'cpassword' => 'required|same:password',
             'location' => 'nullable',
             'gender' => 'required',
             'commission_tier_id' => 'nullable|exists:agent_commission_tiers,id',
@@ -97,7 +95,9 @@ class AdminAgentManagementController extends Controller
             $agentData[$field] = $filename;
         }
 
-        $agentData['password'] = Hash::make($request->input('password'));
+        // Nobody (not even the admin) knows this password: the agent chooses their own
+        // through the "Set Your Password" link in the welcome email.
+        $agentData['password'] = Hash::make(Str::random(40));
         $agentData['userType'] = 'agent';
         $agentData['status'] = 'active';
         $agentData['approval_status'] = 'approved';
@@ -129,11 +129,13 @@ class AdminAgentManagementController extends Controller
         }
 
         try {
+            $token = AgentPasswordModel::issue($agent->email, 'welcome');
             Mail::to($agent->email)->send(new AgentDetailMessage(
                 $agent->email,
                 $agent->fullname,
                 $agent->username,
-                $request->input('password')
+                route('agent.reset.password.get', $token),
+                AgentPasswordModel::lifetimeHours('welcome')
             ));
         } catch (\Throwable $e) {
             Log::warning('Agent welcome email failed.', [
@@ -143,11 +145,11 @@ class AdminAgentManagementController extends Controller
 
             return redirect()->route('admin.agents')->with(
                 'warning',
-                'Agent created successfully, but the welcome email could not be sent. Check the mail settings and use Reset Credentials (Email) from the agent profile to send a password reset link.'
+                'Agent created, but the welcome email with their set-password link could not be sent. Check the mail settings, then use Reset Credentials (Email) on the agent profile to send them a new link.'
             );
         }
 
-        return redirect()->route('admin.agents')->with('success', 'Agent created and welcome email sent successfully.');
+        return redirect()->route('admin.agents')->with('success', "Agent created. A welcome email with a link to set their password was sent to {$agent->email}.");
     }
 
     public function edit($id)
@@ -450,19 +452,16 @@ class AdminAgentManagementController extends Controller
             return redirect()->back()->with('error', 'Agent not found.');
         }
 
-        $token = Str::random(64);
-        AgentPasswordModel::create([
-            'email' => $agent->email,
-            'token' => $token,
-            'created_at' => Carbon::now(),
-        ]);
+        $token = AgentPasswordModel::issue($agent->email, 'admin_reset');
+        $hours = AgentPasswordModel::lifetimeHours('admin_reset');
 
         try {
-            Mail::to($agent->email)->send(new AgentEmailForgetPassword($agent->email, $token));
-        } catch (\Exception $e) {
+            Mail::to($agent->email)->send(new AgentEmailForgetPassword($agent->email, $token, "{$hours} hours"));
+        } catch (\Throwable $e) {
+            Log::error('Agent reset credentials email failed', ['agent_id' => $agent->id, 'error' => $e->getMessage()]);
             return redirect()->back()->with('error', 'Could not send the password reset email. Please try again.');
         }
 
-        return redirect()->back()->with('success', "Password reset email sent to {$agent->email}.");
+        return redirect()->back()->with('success', "Password reset email sent to {$agent->email}. The link works once and expires in {$hours} hours.");
     }
 }

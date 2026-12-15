@@ -14,18 +14,22 @@ class AgentDetailMessage extends Mailable
     use Queueable, SerializesModels;
 
     protected $email;
+    protected $fullname;
+    protected $username;
+    protected $setPasswordUrl;
+    protected $linkHours;
 
     /**
-     * Create a new message instance.
-     *
-     * @return void
+     * @param string $setPasswordUrl  One-time link where the agent chooses their password.
+     * @param int    $linkHours       How long that link stays valid.
      */
-    public function __construct($email, $fullname, $username, $password)
+    public function __construct($email, $fullname, $username, $setPasswordUrl, $linkHours = 72)
     {
         $this->email = $email;
         $this->username = $username;
         $this->fullname = $fullname;
-        $this->password = $password;
+        $this->setPasswordUrl = $setPasswordUrl;
+        $this->linkHours = $linkHours;
     }
 
     /**
@@ -41,7 +45,10 @@ class AgentDetailMessage extends Mailable
             'fullname' => $this->fullname, 
             'username' => $this->username,
             'email' => $this->email, 
-            'password' =>  $this->password
+            'setPasswordUrl' => $this->setPasswordUrl,
+            'linkHours' => $this->linkHours,
+            'loginUrl' => route('agent.login'),
+            'forgotUrl' => route('agent.forgotpassword'),
         ]);
     }
 }

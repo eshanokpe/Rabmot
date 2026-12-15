@@ -135,6 +135,8 @@ Route::prefix('agent')->group(function () {
         Route::get('get-user-details', [ProfileController::class, 'userProfile']);
         Route::post('update-profile', [ProfileController::class, 'updateProfile']);
         Route::get('profile', [ProfileController::class, 'index'])->name('agent.profile');
+        Route::get('change-password', [ProfileController::class, 'changePassword'])->name('agent.changePassword');
+        Route::put('change-password', [ProfileController::class, 'updatePassword'])->name('agent.changePassword.update');
 
         Route::get('faq', [AgentDashboardController::class, 'faq'])->name('agent.faq');
         Route::post('/apply-promo-code', [PromoCodeController::class, 'applyPromoCode'])->name('agent.applyPromoCode');

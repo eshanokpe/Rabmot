@@ -244,6 +244,7 @@ class ReconcileMigrations extends Command
                 $left = DB::table('users')->where('status', 'disable')->where('status_id', '!=', 0)->count();
                 return $left === 0 ? $applied('disabled users already have status_id 0') : $run("{$left} disabled user(s) out of sync");
             },
+            '2026_12_15_000002_add_expiry_to_agent_password_models' => $column('agent_password_models', 'expires_at'),
             '2026_12_15_000001_drop_user_foreign_keys_from_mixed_owner_tables' => function () use ($applied, $run) {
                 $left = DB::table('information_schema.TABLE_CONSTRAINTS')
                     ->where('CONSTRAINT_SCHEMA', DB::getDatabaseName())

@@ -136,6 +136,8 @@
                     <div class="dropdown-menu dropdown-menu-end">
                         <a class="dropdown-item" href="{{ route('agent.profile') }}"><i
                                 class="bx bx-user"></i><span>Profile</span></a>
+                        <a class="dropdown-item" href="{{ route('agent.changePassword') }}"><i
+                                class="bx bx-lock-alt"></i><span>Change Password</span></a>
                         <a class="dropdown-item" href="{{ route('agent.processHistory') }}"><i
                                 class="bx bx-file"></i><span>Process History</span></a>
                         <a class="dropdown-item" href="{{ route('agent.transactionHistory') }}"><i
