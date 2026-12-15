@@ -200,7 +200,7 @@ class PaymentController extends Controller
             $ownerUser = User::where('email', $payment->email)->first();
 
             // Create Process History
-            ProcessHistory::create([
+            $placedHistory = ProcessHistory::create([
                 'user_id'         => $ownerUser ? $ownerUser->id : null,
                 'owner_id'        => null,
                 'userType'        => $ownerUser ? 'user' : 'guest',
@@ -265,7 +265,7 @@ class PaymentController extends Controller
             // Send order pending confirmation email
             try {
                 $mailUser = (object)['fullname' => $payment->full_name, 'email' => $payment->email];
-                Mail::to($payment->email)->send(new PendingMode($mailUser));
+                Mail::to($payment->email)->send(new PendingMode($mailUser, [$placedHistory]));
             } catch (Exception $e) {
                 \Log::error('Confirmation email failed: ' . $e->getMessage());
             }

@@ -171,9 +171,9 @@ class PaymentController extends Controller{
                 }
             }
 
+            $placedItems = collect(); // listed in the "order placed" email
             foreach ($cartItems as $item){
-                //  dd($item->model);
-                ProcessHistory::create([ 
+                $placedItems[] = ProcessHistory::create([ 
                     'user_id' => Auth::guard('agent')->user()->id ?? 'null',
                     'owner_id' => $item->model->owner_id,
                     'userType' => 'agent',         
@@ -251,7 +251,7 @@ class PaymentController extends Controller{
             
             // "Order pending" email to the paying agent (they are an Agent, not a customer User).
             try {
-                Mail::to($user->email)->send(new PendingMode($user));
+                Mail::to($user->email)->send(new PendingMode($user, $placedItems));
                 Cart::destroy();
                 return redirect()->route('agent.transactionHistory');
             } catch (\Throwable $e) {
