@@ -15,6 +15,14 @@
                        </h2>
 
                     </div>
+                    <div class="col-auto ms-auto d-flex gap-2">
+                        <a href="{{ route('admin.agent.show', ['id' => encrypt($items->id)]) }}" class="btn btn-outline-secondary">
+                            Back to Profile
+                        </a>
+                        <a href="{{ route('admin.agents') }}" class="btn btn-outline-secondary">
+                            All Agents
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -175,7 +183,8 @@
 
                                         <div class="row">
                                             <div class="mb-3 col-6">
-                                                <button type="submit" class="btn btn-primary ms-auto">Update Account</button> 
+                                                <button type="submit" class="btn btn-primary ms-auto">Update Account</button>
+                                                <a href="{{ route('admin.agent.show', ['id' => encrypt($items->id)]) }}" class="btn btn-outline-secondary ms-2">Cancel</a> 
                                             </div>
                                         </div>
                                     </div>
