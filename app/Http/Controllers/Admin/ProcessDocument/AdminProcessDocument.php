@@ -38,7 +38,7 @@ class AdminProcessDocument extends Controller
          if (!$users) {
             $users = Agent::where('email', $user->user_email)->first();
          }
-         $email = new ProcessingMode($users); 
+         $email = new ProcessingMode($users, $user); 
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
@@ -51,7 +51,7 @@ class AdminProcessDocument extends Controller
             $users = Agent::where('email', $user->user_email)->first();
          }
 
-         $email = new ReadyforDeliveryMode($users);
+         $email = new ReadyforDeliveryMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
@@ -63,7 +63,7 @@ class AdminProcessDocument extends Controller
          if (!$users) {
             $users = Agent::where('email', $user->user_email)->first();
          }
-         $email = new DeliveryinprogressMode($users);
+         $email = new DeliveryinprogressMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
@@ -75,7 +75,7 @@ class AdminProcessDocument extends Controller
          if (!$users) {
             $users = Agent::where('email', $user->user_email)->first();
          }
-         $email = new DeliveredMode($users);
+         $email = new DeliveredMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
@@ -105,7 +105,7 @@ class AdminProcessDocument extends Controller
       
       if($request->input('status') == 1){
          $users = User::where('email',$user->user_email)->get()->first();
-         $email = new ProcessingMode($users);
+         $email = new ProcessingMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
             //Mail::to('eshanokpe@gmail.com')->send($email);
@@ -115,7 +115,7 @@ class AdminProcessDocument extends Controller
       }
       if($request->input('status') == 2){
          $users = User::where('email',$user->user_email)->get()->first();
-         $email = new ReadyforDeliveryMode($users);
+         $email = new ReadyforDeliveryMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
@@ -124,7 +124,7 @@ class AdminProcessDocument extends Controller
       }
       if($request->input('status') == 3){
          $users = User::where('email',$user->user_email)->get()->first();
-         $email = new DeliveryinprogressMode($users);
+         $email = new DeliveryinprogressMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
             //Mail::to('eshanokpe@gmail.com')->send($email);
@@ -135,7 +135,7 @@ class AdminProcessDocument extends Controller
       if($request->input('status') == 4){
          $users = User::where('email',$user->user_email)->get()->first();
          //dd($users->fullname);
-         $email = new DeliveredMode($users);
+         $email = new DeliveredMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
@@ -169,7 +169,7 @@ class AdminProcessDocument extends Controller
       
        if($request->input('status') == 1){
           $users = User::where('email',$user->user_email)->get()->first();
-          $email = new ProcessingMode($users);
+          $email = new ProcessingMode($users, $user);
           try{
             Mail::to($user->user_email)->send($email);
           } catch(Exception $th){
@@ -178,7 +178,7 @@ class AdminProcessDocument extends Controller
        }
        if($request->input('status') == 2){
           $users = User::where('email',$user->user_email)->get()->first();
-          $email = new ReadyforDeliveryMode($users);
+          $email = new ReadyforDeliveryMode($users, $user);
           try{
             Mail::to($user->user_email)->send($email);
           } catch(Exception $th){
@@ -187,7 +187,7 @@ class AdminProcessDocument extends Controller
        }
        if($request->input('status') == 3){
           $users = User::where('email',$user->user_email)->get()->first();
-          $email = new DeliveryinprogressMode($users);
+          $email = new DeliveryinprogressMode($users, $user);
           try{
             Mail::to($user->user_email)->send($email);
           } catch(Exception $th){
@@ -196,7 +196,7 @@ class AdminProcessDocument extends Controller
        }
        if($request->input('status') == 4){
           $users = User::where('email',$user->user_email)->get()->first();
-          $email = new DeliveredMode($users);
+          $email = new DeliveredMode($users, $user);
           try{
             Mail::to($user->user_email)->send($email);
           } catch(Exception $th){
@@ -233,7 +233,7 @@ class AdminProcessDocument extends Controller
      
       if($request->input('status') == 1){
          $users = User::where('email',$user->user_email)->get()->first();
-         $email = new ProcessingMode($users);
+         $email = new ProcessingMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
@@ -242,7 +242,7 @@ class AdminProcessDocument extends Controller
       }
       if($request->input('status') == 2){
          $users = User::where('email',$user->user_email)->get()->first();
-         $email = new ReadyforDeliveryMode($users);
+         $email = new ReadyforDeliveryMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
@@ -251,7 +251,7 @@ class AdminProcessDocument extends Controller
       }
       if($request->input('status') == 3){
          $users = User::where('email',$user->user_email)->get()->first();
-         $email = new DeliveryinprogressMode($users);
+         $email = new DeliveryinprogressMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
@@ -260,7 +260,7 @@ class AdminProcessDocument extends Controller
       }
       if($request->input('status') == 4){
          $users = User::where('email',$user->user_email)->get()->first();
-         $email = new DeliveredMode($users);
+         $email = new DeliveredMode($users, $user);
          try{
             Mail::to($user->user_email)->send($email);
          } catch(Exception $th){
