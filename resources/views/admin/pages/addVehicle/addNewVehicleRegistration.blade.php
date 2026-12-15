@@ -95,6 +95,8 @@
 
                                     </div>
 
+                                    @include('admin.partials.ownerPrefill', ['for' => 'registration'])
+
 
                                     <div class="col-md-6">
                                         <label for="inputFirstName" class="form-label">Vehicle Make (e.g Toyota) <span

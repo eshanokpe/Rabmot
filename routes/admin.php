@@ -135,7 +135,7 @@ Route::prefix('admin')->group(function () {
 
         // Add Vehicle Renewal
         Route::get('/vehicle-renewal/add', [AdminAddVehicleController::class, 'addVehicleRenewal'])->name('admin.vehicle.renewal.add')->middleware('admin.can:view-vehicles');
-        Route::get('/vehicle-renewal/owner-details', [AdminAddVehicleController::class, 'renewalOwnerDetails'])->name('admin.vehicle.renewal.ownerDetails')->middleware('admin.can:view-vehicles');
+        Route::get('/vehicle/owner-details', [AdminAddVehicleController::class, 'ownerDetails'])->name('admin.vehicle.ownerDetails')->middleware('admin.can:view-vehicles');
         Route::post('/vehicle-renewal', [AdminAddVehicleController::class, 'storeVehicleRenewal'])->name('admin.vehicle.renewal.store')->middleware('admin.can:manage-vehicles');
 
         Route::get('/vehicle-registration/new', [AdminAddVehicleController::class, 'addVehicleNewRegistration'])->name('admin.vehicle.registration.new')->middleware('admin.can:view-vehicles');

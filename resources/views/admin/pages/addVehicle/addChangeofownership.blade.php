@@ -81,6 +81,8 @@
 											<input  required type="text" name="ownerfullname" class="form-control" id="fullname" placeholder="Owner's Full Name">
 										</div>
 
+										@include('admin.partials.ownerPrefill', ['for' => 'ownership'])
+
                                        
 
 										<div class="col-sm-6 col-md-4">
