@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\WithdrawalApprovedMessage;
 use App\Mail\WithdrawalPaidMessage;
 use App\Mail\WithdrawalRejectedMessage;
 use App\Models\Agent;
@@ -62,7 +63,10 @@ class AdminAgentWithdrawalController extends Controller
         $wallet->reviewed_at = now();
         $wallet->save();
 
-        return redirect()->back()->with('success', 'Withdrawal request approved.');
+        return $this->notifyAgent(
+            $wallet, 'approval', 'Withdrawal request approved.', 'An approval email was sent to',
+            fn (Agent $agent) => new WithdrawalApprovedMessage($wallet->user_email, $agent->fullname, $wallet->amount)
+        );
     }
 
     public function reject(Request $request, $id)
@@ -86,28 +90,10 @@ class AdminAgentWithdrawalController extends Controller
         $wallet->reviewed_at = now();
         $wallet->save();
 
-        // Tell the agent why. The rejection stands even if the email fails; the failure
-        // is logged and the admin is told so they can contact the agent.
-        $agent = Agent::find($wallet->user_id);
-        if (!$agent || empty($wallet->user_email)) {
-            return redirect()->back()
-                ->with('success', 'Withdrawal request rejected.')
-                ->with('error', 'No email address was found for this agent, so they were not notified.');
-        }
-
-        try {
-            Mail::to($wallet->user_email)->send(new WithdrawalRejectedMessage(
-                $wallet->user_email, $agent->fullname, $wallet->amount, $wallet->rejection_reason
-            ));
-        } catch (\Throwable $e) {
-            Log::error('Withdrawal rejected email failed', ['wallet_id' => $wallet->id, 'agent_id' => $agent->id, 'error' => $e->getMessage()]);
-
-            return redirect()->back()
-                ->with('success', 'Withdrawal request rejected.')
-                ->with('error', "The rejection email to {$wallet->user_email} could not be sent. Please let the agent know their withdrawal was rejected.");
-        }
-
-        return redirect()->back()->with('success', "Withdrawal request rejected. An email with the reason was sent to {$wallet->user_email}.");
+        return $this->notifyAgent(
+            $wallet, 'rejection', 'Withdrawal request rejected.', 'An email with the reason was sent to',
+            fn (Agent $agent) => new WithdrawalRejectedMessage($wallet->user_email, $agent->fullname, $wallet->amount, $wallet->rejection_reason)
+        );
     }
 
     public function markPaid(Request $request, $id)
@@ -151,28 +137,39 @@ class AdminAgentWithdrawalController extends Controller
 
         $wallet = $result['wallet'];
 
-        // Tell the agent the money is on its way. The paid status stands even if the email
-        // fails; the failure is logged and the admin is told so they can contact the agent.
+        return $this->notifyAgent(
+            $wallet, 'payment', 'Withdrawal marked as paid.', 'A payment email was sent to',
+            fn (Agent $agent) => new WithdrawalPaidMessage($wallet->user_email, $agent->fullname, $wallet->amount, $wallet->transaction_reference)
+        );
+    }
+
+    /**
+     * Email the agent about their withdrawal, then redirect back. The status change stands even
+     * if the email fails; the failure is logged and the admin is asked to tell the agent.
+     *
+     * @param string   $kind      approval | rejection | payment (used in messages and the log)
+     * @param callable $makeMail  fn (Agent $agent): Mailable
+     */
+    private function notifyAgent(Wallet $wallet, string $kind, string $done, string $sentPrefix, callable $makeMail)
+    {
         $agent = Agent::find($wallet->user_id);
         if (!$agent || empty($wallet->user_email)) {
             return redirect()->back()
-                ->with('success', 'Withdrawal marked as paid.')
+                ->with('success', $done)
                 ->with('error', 'No email address was found for this agent, so they were not notified.');
         }
 
         try {
-            Mail::to($wallet->user_email)->send(new WithdrawalPaidMessage(
-                $wallet->user_email, $agent->fullname, $wallet->amount, $wallet->transaction_reference
-            ));
+            Mail::to($wallet->user_email)->send($makeMail($agent));
         } catch (\Throwable $e) {
-            Log::error('Withdrawal paid email failed', ['wallet_id' => $wallet->id, 'agent_id' => $agent->id, 'error' => $e->getMessage()]);
+            Log::error("Withdrawal {$kind} email failed", ['wallet_id' => $wallet->id, 'agent_id' => $agent->id, 'error' => $e->getMessage()]);
 
             return redirect()->back()
-                ->with('success', 'Withdrawal marked as paid.')
-                ->with('error', "The payment email to {$wallet->user_email} could not be sent. Please let the agent know their withdrawal has been paid.");
+                ->with('success', $done)
+                ->with('error', "The {$kind} email to {$wallet->user_email} could not be sent. Please let the agent know.");
         }
 
-        return redirect()->back()->with('success', "Withdrawal marked as paid. A payment email was sent to {$wallet->user_email}.");
+        return redirect()->back()->with('success', "{$done} {$sentPrefix} {$wallet->user_email}.");
     }
 
     public function downloadProof($id)
