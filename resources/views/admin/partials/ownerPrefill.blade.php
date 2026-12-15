@@ -3,6 +3,7 @@
     their account and their vehicles under any service. Include it inside the form, after the owner
     fields, with ['for' => 'renewal'|'registration'|'ownership'].
     Documents on file are shown next to their file inputs and reused on save when left empty.
+    The owner email dropdown is made searchable (Tom Select, bundled with the Tabler theme).
 --}}
 <div class="col-12 d-none" id="copyVehicleRow">
     <div class="alert alert-info mb-0">
@@ -13,11 +14,24 @@
 </div>
 <div class="col-12 d-none" id="ownerLookupStatus"></div>
 
+<script src="{{ asset('/assets/dist/libs/tom-select/dist/js/tom-select.complete.min.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const ownerSelect = document.getElementById('owneremail');
     const form = ownerSelect && ownerSelect.form;
     if (!form) return;
+
+    // Type to search the owners by email or name. Tom Select keeps the original select's value and fires its
+    // change event, so the lookup below and the form submit work as before.
+    if (window.TomSelect) {
+        new TomSelect(ownerSelect, {
+            create: false,
+            maxOptions: null,
+            allowEmptyOption: false,
+            placeholder: 'Type an owner\'s email or name…',
+            sortField: { field: 'text', direction: 'asc' },
+        });
+    }
     const copyRow = document.getElementById('copyVehicleRow');
     const copySelect = document.getElementById('copy_from');
     const status = document.getElementById('ownerLookupStatus');

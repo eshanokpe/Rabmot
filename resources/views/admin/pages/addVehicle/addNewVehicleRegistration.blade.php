@@ -81,8 +81,7 @@
                                             </option>
                                             @foreach($userEmail as $userEmail)
                                                 @if($userEmail->email !== null)
-                                                    <option value="{{ $userEmail->email }}"> {{ $userEmail->email }}
-                                                    </option>
+                                                    <option value="{{ $userEmail->email }}">{{ $userEmail->email }}@if(filled($userEmail->fullname)) — {{ $userEmail->fullname }}@endif</option>
                                                 @endif
                                             @endforeach
                                         </select>
