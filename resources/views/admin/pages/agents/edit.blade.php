@@ -37,6 +37,15 @@
                                     @endif
                                 </h3>
                             </div>
+                            @if ($errors->any())
+                                <div class="alert alert-danger">
+                                    <ul class="mb-0">
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
                             @if(session('error'))
                                <div class="alert alert-danger" id="error-alert">
                                    {{ session('error') }}
@@ -72,7 +81,7 @@
         
                             <div class="col-12 mt-2 ps-2">
                                 
-                                <form class="form-fieldset"  method="POST" action="{{ route('admin.agent.update',['id' => $items->id]) }}" id="statusForm">
+                                <form class="form-fieldset"  method="POST" action="{{ route('admin.agent.update',['id' => $items->id]) }}" id="statusForm" enctype="multipart/form-data">
                                     @csrf
                                     @method('PUT')
                                     <div class="row">
@@ -121,6 +130,49 @@
                                             </select>
                                         </div> 
                                        
+
+                                        {{-- Identity documents: optional here; upload only to add a missing file or replace one. --}}
+                                        <div class="col-12 mt-2 mb-2">
+                                            <h4 class="mb-0">Identity Verification</h4>
+                                            <small class="text-muted">Leave a file empty to keep the one on record.</small>
+                                        </div>
+                                        <div class="mb-3 col-6 col-lg-4">
+                                            <label class="form-label">Means of Identification</label>
+                                            <select name="means_of_identification_type" class="form-select @error('means_of_identification_type') is-invalid @enderror">
+                                                <option value="" @selected(!old('means_of_identification_type', $items->means_of_identification_type))>Choose ID Type</option>
+                                                @foreach (['national_id' => 'National ID', 'drivers_license' => "Driver's License", 'voters_card' => "Voter's Card", 'international_passport' => 'International Passport'] as $value => $label)
+                                                    <option value="{{ $value }}" @selected(old('means_of_identification_type', $items->means_of_identification_type) == $value)>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                            @error('means_of_identification_type') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+                                        <div class="mb-3 col-6 col-lg-4">
+                                            <label class="form-label">{{ $items->means_of_identification ? 'Replace ID Document' : 'Upload ID Document' }}</label>
+                                            <input type="file" name="means_of_identification" class="form-control @error('means_of_identification') is-invalid @enderror" accept=".jpg,.jpeg,.png,.pdf">
+                                            <small class="form-hint">
+                                                JPG, PNG or PDF. Max 9MB.
+                                                @if ($items->means_of_identification)
+                                                    On record: <a href="#" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.agentApprovals.download.meansOfId', ['id' => encrypt($items->id)]) }}" data-preview-title="ID Document">preview</a>
+                                                @else
+                                                    <span class="text-warning">None on record.</span>
+                                                @endif
+                                            </small>
+                                            @error('means_of_identification') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+                                        <div class="mb-3 col-6 col-lg-4">
+                                            <label class="form-label">{{ $items->passport_photograph ? 'Replace Passport Photograph' : 'Upload Passport Photograph' }}</label>
+                                            <input type="file" name="passport_photograph" class="form-control @error('passport_photograph') is-invalid @enderror" accept=".jpg,.jpeg,.png">
+                                            <small class="form-hint">
+                                                JPG or PNG. Max 9MB.
+                                                @if ($items->passport_photograph)
+                                                    On record: <a href="#" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="{{ route('admin.agentApprovals.download.passport', ['id' => encrypt($items->id)]) }}" data-preview-title="Passport Photograph">preview</a>
+                                                @else
+                                                    <span class="text-warning">None on record.</span>
+                                                @endif
+                                            </small>
+                                            @error('passport_photograph') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+
                                         <div class="row">
                                             <div class="mb-3 col-6">
                                                 <button type="submit" class="btn btn-primary ms-auto">Update Account</button> 

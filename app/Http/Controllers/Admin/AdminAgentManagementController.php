@@ -164,6 +164,22 @@ class AdminAgentManagementController extends Controller
             $item->delete();
             return redirect()->route('admin.agents')->with('success', 'Agent account deleted successfully');
         }
+        // Identity documents are optional on edit; when given, they follow the registration rules.
+        // An ID document needs an ID type, either chosen now or already on record.
+        $request->validate([
+            'means_of_identification_type' => [
+                \Illuminate\Validation\Rule::requiredIf(fn () => $request->hasFile('means_of_identification') && empty($item->means_of_identification_type)),
+                'nullable', 'in:national_id,drivers_license,voters_card,international_passport',
+            ],
+            'means_of_identification' => 'nullable|file|mimes:jpeg,jpg,png,pdf|max:9048',
+            'passport_photograph' => 'nullable|file|mimes:jpeg,jpg,png|max:9048',
+        ], [], ['means_of_identification_type' => 'means of identification type']);
+
+        if ($request->filled('means_of_identification_type')) {
+            $item->means_of_identification_type = $request->input('means_of_identification_type');
+        }
+        $this->replaceIdentityDocuments($request, $item);
+
         $item->username = $request->input('username');
         $item->email = $request->input('email');
         $item->fullname = $request->input('fullname');
@@ -194,6 +210,31 @@ class AdminAgentManagementController extends Controller
         }
 
         return $this->afterStatusEmail($item, $change, "Agent account updated and {$change}.");    }
+
+    /**
+     * Store newly uploaded ID document / passport photograph for an agent, using the same folder
+     * and naming as registration, and remove the files they replace.
+     */
+    private function replaceIdentityDocuments(Request $request, Agent $agent): void
+    {
+        $dir = public_path('documents/agentApprovals');
+        $slug = Str::slug($request->input('username') ?: $agent->username);
+
+        foreach (['means_of_identification' => 'id', 'passport_photograph' => 'passport'] as $field => $suffix) {
+            if (!$request->hasFile($field)) {
+                continue;
+            }
+            $file = $request->file($field);
+            $filename = time() . "_{$slug}_{$suffix}." . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+
+            $old = $agent->{$field};
+            $agent->{$field} = $filename;
+            if ($old && $old !== $filename && is_file("{$dir}/{$old}")) {
+                @unlink("{$dir}/{$old}");
+            }
+        }
+    }
 
     public function show($id)
     {
