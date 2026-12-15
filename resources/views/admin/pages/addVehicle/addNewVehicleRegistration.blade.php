@@ -13,6 +13,11 @@
                         Master Admin
                     </h2>
                 </div>
+                <div class="col-auto ms-auto">
+                    <a href="{{ route('admin.vehicles.index', ['service' => 'registration']) }}" class="btn btn-outline-secondary">
+                        Back to Vehicles
+                    </a>
+                </div>
             </div>
         </div>
     </div>
