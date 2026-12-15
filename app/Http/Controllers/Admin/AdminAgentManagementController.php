@@ -40,10 +40,10 @@ class AdminAgentManagementController extends Controller
             });
         }
 
-        if ($status = $request->query('status')) {
-            $query->where('status', $status);
-        }
+        // One combined status filter: active | suspended | pending | rejected (see Agent::STATUS_LABELS).
+        $query->withStatusKey($request->query('status'));
 
+        // Older links may still use ?approval_status=.
         if ($approvalStatus = $request->query('approval_status')) {
             $query->where('approval_status', $approvalStatus);
         }

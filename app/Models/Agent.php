@@ -62,5 +62,59 @@ class Agent extends Authenticatable
 
         return $code;
     }
+
+    /**
+     * One status for an agent, combining the application decision (approval_status) with
+     * account access (status): Pending Approval, Rejected, Active or Suspended.
+     * Keys are what the agent list's ?status= filter accepts.
+     */
+    public const STATUS_LABELS = [
+        'pending' => 'Pending Approval',
+        'rejected' => 'Rejected',
+        'active' => 'Active',
+        'suspended' => 'Suspended',
+    ];
+
+    public const STATUS_BADGES = [
+        'pending' => 'text-bg-warning',
+        'rejected' => 'text-bg-danger',
+        'active' => 'text-bg-success',
+        'suspended' => 'text-bg-secondary',
+    ];
+
+    /** pending | rejected | active | suspended */
+    public function getStatusKeyAttribute(): string
+    {
+        if ($this->approval_status === 'rejected') {
+            return 'rejected';
+        }
+        if ($this->approval_status !== 'approved') {
+            return 'pending';
+        }
+
+        return $this->status === 'active' ? 'active' : 'suspended';
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::STATUS_LABELS[$this->status_key];
+    }
+
+    public function getStatusBadgeClassAttribute(): string
+    {
+        return self::STATUS_BADGES[$this->status_key];
+    }
+
+    /** Filter by the combined status key (also accepts the old raw value "disable"). */
+    public function scopeWithStatusKey($query, ?string $key)
+    {
+        return match ($key) {
+            'pending' => $query->where(fn ($q) => $q->whereNull('approval_status')->orWhereNotIn('approval_status', ['approved', 'rejected'])),
+            'rejected' => $query->where('approval_status', 'rejected'),
+            'active' => $query->where('approval_status', 'approved')->where('status', 'active'),
+            'suspended', 'disable' => $query->where('approval_status', 'approved')->where('status', '!=', 'active'),
+            default => $query,
+        };
+    }
 }
  

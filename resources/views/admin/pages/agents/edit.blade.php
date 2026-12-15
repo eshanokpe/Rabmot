@@ -34,15 +34,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3 class="card-title">Edit  Agent Account 
-                                    @if ($items->status == 'active')
-                                        <span class="badge text-bg-success">Active</span>
-                                    @elseif ($items->status == 'disable')
-                                        <span class="badge text-bg-secondary">Disable</span>
-                                    @elseif ($items->status == 'delete')
-                                        <span class="badge text-bg-danger">Delete</span>
-                                    @else
-                                        <span class="badge text-bg-warning">Status Not Set</span>
-                                    @endif
+                                    @include('admin.partials.agentStatusBadge', ['agent' => $items])
                                 </h3>
                             </div>
                             @if ($errors->any())
@@ -131,12 +123,24 @@
                                                     {{-- Activation happens by approving the application on Agent Approvals. --}}
                                                     <option value="{{ $items->status }}" selected>{{ $items->status === 'rejected' ? 'Rejected' : 'Pending Approval' }}</option>
                                                 @else
-                                                <option value="active" @if ($items->status == 'active') selected @endif>Active</option>
+                                                <option value="active" @if ($items->status == 'active') selected @endif>Approve</option>
                                                 <option value="disable" @if ($items->status == 'disable') selected @endif>Suspended</option>
                                                 @endif
                                                 <option value="delete" @if ($items->status == 'delete') selected @endif>Delete</option>
                                             </select>
-                                        </div> 
+                                        </div>
+                                        @if ($items->approval_status !== 'approved')
+                                            <div class="mb-3 col-9 d-flex align-items-end">
+                                                <div class="alert alert-warning mb-0 w-100 d-flex flex-wrap align-items-center gap-2">
+                                                    <span class="me-auto">
+                                                        {{ $items->approval_status === 'rejected'
+                                                            ? 'This application was rejected. To approve it instead, review it on Agent Approvals.'
+                                                            : 'This agent is waiting for approval. Approve or reject the application on Agent Approvals.' }}
+                                                    </span>
+                                                    <a href="{{ route('admin.agentApprovals.show', ['id' => encrypt($items->id)]) }}" class="btn btn-warning btn-sm">Review Application</a>
+                                                </div>
+                                            </div>
+                                        @endif 
                                        
 
                                         {{-- Identity documents: optional here; upload only to add a missing file or replace one. --}}

@@ -117,7 +117,7 @@
                                                             <td>{{ $serial++ }}</td>
                                                             <td>{{ $referred->username }}</td>
                                                             <td>{{ $referred->fullname }}</td>
-                                                            <td>{{ ucfirst($referred->status) }}</td>
+                                                            <td>{{ $referred->status_label }}</td>
                                                             <td>
                                                                 @php
                                                                     $date = \Carbon\Carbon::parse($referred->created_at);

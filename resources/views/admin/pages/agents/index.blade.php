@@ -39,23 +39,13 @@
                                 </div>
                             </div>
                             <div class="card-header">
-                                <div class="btn-group">
-                                    <a href="{{ route('admin.agents', array_merge(request()->except('status'), ['status' => ''])) }}"
-                                       class="btn btn-sm {{ !request('status') ? 'btn-primary' : 'btn-outline-primary' }}">All Status</a>
-                                    <a href="{{ route('admin.agents', array_merge(request()->except('status'), ['status' => 'active'])) }}"
-                                       class="btn btn-sm {{ request('status') == 'active' ? 'btn-primary' : 'btn-outline-primary' }}">Active</a>
-                                    <a href="{{ route('admin.agents', array_merge(request()->except('status'), ['status' => 'disable'])) }}"
-                                       class="btn btn-sm {{ request('status') == 'disable' ? 'btn-primary' : 'btn-outline-primary' }}">Suspended</a>
-                                </div>
-                                <div class="btn-group ms-2">
-                                    <a href="{{ route('admin.agents', array_merge(request()->except('approval_status'), ['approval_status' => ''])) }}"
-                                       class="btn btn-sm {{ !request('approval_status') ? 'btn-primary' : 'btn-outline-primary' }}">All Approval</a>
-                                    <a href="{{ route('admin.agents', array_merge(request()->except('approval_status'), ['approval_status' => 'pending'])) }}"
-                                       class="btn btn-sm {{ request('approval_status') == 'pending' ? 'btn-primary' : 'btn-outline-primary' }}">Pending</a>
-                                    <a href="{{ route('admin.agents', array_merge(request()->except('approval_status'), ['approval_status' => 'approved'])) }}"
-                                       class="btn btn-sm {{ request('approval_status') == 'approved' ? 'btn-primary' : 'btn-outline-primary' }}">Approved</a>
-                                    <a href="{{ route('admin.agents', array_merge(request()->except('approval_status'), ['approval_status' => 'rejected'])) }}"
-                                       class="btn btn-sm {{ request('approval_status') == 'rejected' ? 'btn-primary' : 'btn-outline-primary' }}">Rejected</a>
+                                <div class="btn-group flex-wrap">
+                                    <a href="{{ route('admin.agents', request()->except(['status', 'approval_status', 'page'])) }}"
+                                       class="btn btn-sm {{ !request('status') && !request('approval_status') ? 'btn-primary' : 'btn-outline-primary' }}">All</a>
+                                    @foreach (\App\Models\Agent::STATUS_LABELS as $key => $label)
+                                        <a href="{{ route('admin.agents', array_merge(request()->except(['status', 'approval_status', 'page']), ['status' => $key])) }}"
+                                           class="btn btn-sm {{ request('status') === $key ? 'btn-primary' : 'btn-outline-primary' }}">{{ $label }}</a>
+                                    @endforeach
                                 </div>
                             </div>
                             <br>
@@ -114,7 +104,9 @@
                                              <td class="text-end">
                                                 <a href="{{ route('admin.agent.show', ['id' => encrypt($item->id)]) }}" class="btn btn-sm">View</a>
                                                 <a href="{{ route('admin.agent.edit', ['id' => encrypt($item->id)]) }}" class="btn btn-sm">Edit</a>
-                                                @if ($item->status == 'active')
+                                                @if ($item->approval_status !== 'approved')
+                                                    <a href="{{ route('admin.agentApprovals.show', ['id' => encrypt($item->id)]) }}" class="btn btn-sm btn-warning">Review</a>
+                                                @elseif ($item->status == 'active')
                                                     <form method="POST" action="{{ route('admin.agent.suspend', ['id' => encrypt($item->id)]) }}" class="d-inline" onsubmit="return confirm('Suspend this agent?');">
                                                         @csrf
                                                         @method('PUT')
@@ -129,19 +121,7 @@
                                                 @endif
                                             </td>
                                              <td class="text-end">
-                                                @if ($item->status == 'active')
-                                                    <span class="badge text-bg-success">Active</span>
-                                                @elseif ($item->status == 'disable')
-                                                    <span class="badge text-bg-secondary">Suspended</span>
-                                                @elseif ($item->status == 'pending')
-                                                    <span class="badge text-bg-warning">Pending Approval</span>
-                                                @elseif ($item->status == 'rejected')
-                                                    <span class="badge text-bg-danger">Rejected</span>
-                                                @elseif ($item->status == 'delete')
-                                                    <span class="badge text-bg-danger">Delete</span>
-                                                @else
-                                                    <span class="badge text-bg-warning">Status Not Set</span>
-                                                @endif
+                                                @include('admin.partials.agentStatusBadge', ['agent' => $item])
                                              </td>
                                             <td>{{$item->username}}</td>
                                             <td>{{$item->fullname}} </td>

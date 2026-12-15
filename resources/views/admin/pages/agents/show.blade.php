@@ -62,27 +62,7 @@
                             <div class="card-header">
                                 <h3 class="card-title">
                                     Agent Details
-                                    @if ($agent->status == 'active')
-                                        <span class="badge text-bg-success">Active</span>
-                                    @elseif ($agent->status == 'disable')
-                                        <span class="badge text-bg-secondary">Suspended</span>
-                                    @elseif ($agent->status == 'pending')
-                                        <span class="badge text-bg-warning">Pending Approval</span>
-                                    @elseif ($agent->status == 'rejected')
-                                        <span class="badge text-bg-danger">Rejected</span>
-                                    @elseif ($agent->status == 'delete')
-                                        <span class="badge text-bg-danger">Delete</span>
-                                    @else
-                                        <span class="badge text-bg-warning">Status Not Set</span>
-                                    @endif
-
-                                    @if ($agent->approval_status == 'approved')
-                                        <span class="badge text-bg-success">Approved</span>
-                                    @elseif ($agent->approval_status == 'rejected')
-                                        <span class="badge text-bg-danger">Rejected</span>
-                                    @else
-                                        <span class="badge text-bg-warning">Pending</span>
-                                    @endif
+                                    @include('admin.partials.agentStatusBadge', ['agent' => $agent])
                                 </h3>
                                 <div class="card-actions d-flex gap-2">
                                     @if ($agent->approval_status !== 'approved')
