@@ -74,7 +74,7 @@
                             
 
                             <div class="col-12 mt-2 ps-2">
-                                <form class="form-fieldset"  method="POST" action="{{ route('admin.agent.store') }}">
+                                <form class="form-fieldset"  method="POST" action="{{ route('admin.agent.store') }}" enctype="multipart/form-data">
                                     @csrf
                                     <div class="row">
                                         <div class="mb-3 col-6">
@@ -116,6 +116,35 @@
                                             <label class="form-label">Confirm Password</label>
                                             <input type="password" name="cpassword" class="form-control" autocomplete="off" required/>
                                         </div>
+
+                                        {{-- Same identity documents an agent uploads when registering themselves --}}
+                                        <div class="col-12 mt-2 mb-2">
+                                            <h4 class="mb-0">Identity Verification</h4>
+                                        </div>
+                                        <div class="mb-3 col-6 col-lg-4">
+                                            <label class="form-label required">Means of Identification</label>
+                                            <select name="means_of_identification_type" class="form-select @error('means_of_identification_type') is-invalid @enderror" required>
+                                                <option value="" selected disabled>Choose ID Type</option>
+                                                <option value="national_id" @selected(old('means_of_identification_type') == 'national_id')>National ID</option>
+                                                <option value="drivers_license" @selected(old('means_of_identification_type') == 'drivers_license')>Driver's License</option>
+                                                <option value="voters_card" @selected(old('means_of_identification_type') == 'voters_card')>Voter's Card</option>
+                                                <option value="international_passport" @selected(old('means_of_identification_type') == 'international_passport')>International Passport</option>
+                                            </select>
+                                            @error('means_of_identification_type') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+                                        <div class="mb-3 col-6 col-lg-4">
+                                            <label class="form-label required">Upload ID Document</label>
+                                            <input type="file" name="means_of_identification" class="form-control @error('means_of_identification') is-invalid @enderror" accept=".jpg,.jpeg,.png,.pdf" required>
+                                            <small class="form-hint">JPG, PNG or PDF. Max 9MB.</small>
+                                            @error('means_of_identification') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+                                        <div class="mb-3 col-6 col-lg-4">
+                                            <label class="form-label required">Upload Passport Photograph</label>
+                                            <input type="file" name="passport_photograph" class="form-control @error('passport_photograph') is-invalid @enderror" accept=".jpg,.jpeg,.png" required>
+                                            <small class="form-hint">JPG or PNG. Max 9MB.</small>
+                                            @error('passport_photograph') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                        </div>
+
                                         <div class="mb-3 col-6">
                                             <label class="form-label">Referred By (Referral Code)</label>
                                             <input type="text" name="referral_code" class="form-control" autocomplete="off"/>

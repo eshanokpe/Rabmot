@@ -72,6 +72,10 @@ class AdminAgentManagementController extends Controller
             'location' => 'nullable',
             'gender' => 'required',
             'commission_tier_id' => 'nullable|exists:agent_commission_tiers,id',
+            // Same identity documents as self-registration (AgentRegisterController).
+            'means_of_identification_type' => 'required|in:national_id,drivers_license,voters_card,international_passport',
+            'means_of_identification' => 'required|file|mimes:jpeg,jpg,png,pdf|max:9048',
+            'passport_photograph' => 'required|file|mimes:jpeg,jpg,png|max:9048',
         ]);
 
         if ($validator->fails()) {
@@ -81,7 +85,18 @@ class AdminAgentManagementController extends Controller
                 ->withErrors($validator);
         }
 
-        $agentData = $request->only(['username', 'email', 'fullname', 'phone_no', 'location', 'gender']);
+        $agentData = $request->only(['username', 'email', 'fullname', 'phone_no', 'location', 'gender', 'means_of_identification_type']);
+
+        // Stored where (and named how) self-registration stores them, so the agent profile and
+        // Agent Approvals pages can preview/download them.
+        $slug = Str::slug($request->input('username'));
+        foreach (['means_of_identification' => 'id', 'passport_photograph' => 'passport'] as $field => $suffix) {
+            $file = $request->file($field);
+            $filename = time() . "_{$slug}_{$suffix}." . $file->getClientOriginalExtension();
+            $file->move(public_path('documents/agentApprovals'), $filename);
+            $agentData[$field] = $filename;
+        }
+
         $agentData['password'] = Hash::make($request->input('password'));
         $agentData['userType'] = 'agent';
         $agentData['status'] = 'active';
