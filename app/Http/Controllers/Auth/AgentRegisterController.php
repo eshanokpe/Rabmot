@@ -7,6 +7,7 @@ use App\Mail\AgentRegistrationReceivedMessage;
 use App\Models\Agent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -78,8 +79,9 @@ class AgentRegisterController extends Controller
 
             try {
                 Mail::to($agent->email)->send(new AgentRegistrationReceivedMessage($agent->email, $agent->fullname, $agent->username));
-            } catch (\Exception $e) {
-                // Registration still succeeds even if the confirmation email fails.
+            } catch (\Throwable $e) {
+                // Registration still succeeds even if the confirmation email fails; log it so it can be followed up.
+                Log::error('Agent application-received email failed', ['agent_id' => $agent->id, 'error' => $e->getMessage()]);
             }
 
             $message = 'Your application has been submitted and is pending review. You will be notified by email once it has been approved.';
