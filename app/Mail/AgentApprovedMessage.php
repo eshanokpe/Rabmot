@@ -13,6 +13,8 @@ class AgentApprovedMessage extends Mailable
     use Queueable, SerializesModels;
 
     protected $email;
+    protected $fullname;
+    protected $username;
 
     public function __construct($email, $fullname, $username)
     {

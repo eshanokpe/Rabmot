@@ -8,6 +8,7 @@ use App\Mail\AgentRejectedMessage;
 use App\Models\Agent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 
@@ -47,13 +48,19 @@ class AdminAgentApprovalController extends Controller
         $item->rejection_reason = null;
         $item->save();
 
+        // Tell the agent they can now log in. Approval still stands if the email fails,
+        // but the failure is logged and the admin is told so they can contact the agent.
         try {
             Mail::to($item->email)->send(new AgentApprovedMessage($item->email, $item->fullname, $item->username));
-        } catch (\Exception $e) {
-            // Approval still succeeds even if the notification email fails.
+        } catch (\Throwable $e) {
+            Log::error('Agent approval email failed', ['agent_id' => $item->id, 'error' => $e->getMessage()]);
+
+            return redirect()->route('admin.agentApprovals.index')
+                ->with('success', 'Agent approved successfully.')
+                ->with('error', "The approval email to {$item->email} could not be sent. Please let the agent know they can now log in.");
         }
 
-        return redirect()->route('admin.agentApprovals.index')->with('success', 'Agent approved successfully.');
+        return redirect()->route('admin.agentApprovals.index')->with('success', "Agent approved successfully. An approval email was sent to {$item->email}.");
     }
 
     public function reject(Request $request, $id)
