@@ -13,6 +13,9 @@ class WithdrawalPaidMessage extends Mailable
     use Queueable, SerializesModels;
 
     protected $email;
+    protected $fullname;
+    protected $amount;
+    protected $transactionReference;
 
     public function __construct($email, $fullname, $amount, $transactionReference)
     {

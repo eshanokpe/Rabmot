@@ -10,6 +10,7 @@ use App\Models\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class AdminAgentWithdrawalController extends Controller
@@ -140,18 +141,28 @@ class AdminAgentWithdrawalController extends Controller
 
         $wallet = $result['wallet'];
 
-        try {
-            $agent = Agent::find($wallet->user_id);
-            if ($agent) {
-                Mail::to($wallet->user_email)->send(new WithdrawalPaidMessage(
-                    $wallet->user_email, $agent->fullname, $wallet->amount, $wallet->transaction_reference
-                ));
-            }
-        } catch (\Exception $e) {
-            // Paid status still succeeds even if the notification email fails.
+        // Tell the agent the money is on its way. The paid status stands even if the email
+        // fails; the failure is logged and the admin is told so they can contact the agent.
+        $agent = Agent::find($wallet->user_id);
+        if (!$agent || empty($wallet->user_email)) {
+            return redirect()->back()
+                ->with('success', 'Withdrawal marked as paid.')
+                ->with('error', 'No email address was found for this agent, so they were not notified.');
         }
 
-        return redirect()->back()->with('success', 'Withdrawal marked as paid and agent notified.');
+        try {
+            Mail::to($wallet->user_email)->send(new WithdrawalPaidMessage(
+                $wallet->user_email, $agent->fullname, $wallet->amount, $wallet->transaction_reference
+            ));
+        } catch (\Throwable $e) {
+            Log::error('Withdrawal paid email failed', ['wallet_id' => $wallet->id, 'agent_id' => $agent->id, 'error' => $e->getMessage()]);
+
+            return redirect()->back()
+                ->with('success', 'Withdrawal marked as paid.')
+                ->with('error', "The payment email to {$wallet->user_email} could not be sent. Please let the agent know their withdrawal has been paid.");
+        }
+
+        return redirect()->back()->with('success', "Withdrawal marked as paid. A payment email was sent to {$wallet->user_email}.");
     }
 
     public function downloadProof($id)
