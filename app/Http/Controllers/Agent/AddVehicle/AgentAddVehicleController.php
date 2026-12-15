@@ -13,6 +13,29 @@ use App\Models\AddVehicleRegistration;
 
 class AgentAddVehicleController extends Controller
 {
+    /**
+     * Owners this agent has added vehicles for before (any service), newest first, one per email:
+     * suggested in the Owner's Email box. Only the agent's own records, never other customers.
+     */
+    private function ownerSuggestions($agent)
+    {
+        $sources = [
+            [AddVehicleRenewal::class, 'owneremail', 'ownerfullname'],
+            [AddVehicleRegistration::class, 'owneremail', 'ownerfullname'],
+            [AddVehicleOwnership::class, 'ownersemail', 'ownersfullname'],
+        ];
+
+        return collect($sources)
+            ->flatMap(fn ($s) => $s[0]::where('user_id', $agent->id)->where('userType', 'agent')
+                ->whereNotNull($s[1])->where($s[1], '!=', '')
+                ->get(['id', $s[1] . ' as email', $s[2] . ' as name', 'created_at']))
+            ->sortByDesc('created_at')
+            ->unique(fn ($r) => strtolower(trim($r->email)))
+            ->map(fn ($r) => ['email' => trim($r->email), 'name' => trim((string) $r->name)])
+            ->sortBy(fn ($o) => strtolower($o['email']))
+            ->values();
+    }
+
     public function index()
     {   
         $data['user'] = Auth::guard('agent')->user();
@@ -25,6 +48,7 @@ class AgentAddVehicleController extends Controller
     {
         $data['user'] = Auth::guard('agent')->user();
         $data['vehicleList'] = VehicleType::all();
+        $data['ownerSuggestions'] = $this->ownerSuggestions($data['user']);
         return view('agent.pages.addVehicle.addvehiclerenewal', $data);
     } 
 
@@ -155,6 +179,7 @@ class AgentAddVehicleController extends Controller
     public function addVehicleRegistration(){
         $data['user'] = Auth::guard('agent')->user();
         $data['vehicleList'] = VehicleType::all();
+        $data['ownerSuggestions'] = $this->ownerSuggestions($data['user']);
         return view('agent.pages.addVehicle.addvehicleregistration', $data);
     }
 
@@ -221,6 +246,7 @@ class AgentAddVehicleController extends Controller
     {
         $data['user'] = Auth::guard('agent')->user();
         $data['vehicleList'] = VehicleType::all();
+        $data['ownerSuggestions'] = $this->ownerSuggestions($data['user']);
         return view('agent.pages.addVehicle.addvehicleownership', $data);
     }
 

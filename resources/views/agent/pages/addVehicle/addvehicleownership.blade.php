@@ -75,7 +75,8 @@
 
 										<div class="col-sm-6 col-md-6">
 											<label for="inputLastName" class="form-label">Owner's Email Address<span style="color:red;">*</span></label>
-											<input required type="text" name="owneremail" class="form-control" id="email" placeholder="Owner's Email Address">
+											<input required type="text" name="owneremail" class="form-control" id="email" placeholder="Owner's Email Address" list="ownerEmailSuggestions" autocomplete="off" value="{{ old('owneremail') }}">
+											@include('agent.partials.ownerEmailSuggestions')
 										</div>
                                        
 
