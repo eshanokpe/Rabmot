@@ -244,6 +244,19 @@ class ReconcileMigrations extends Command
                 $left = DB::table('users')->where('status', 'disable')->where('status_id', '!=', 0)->count();
                 return $left === 0 ? $applied('disabled users already have status_id 0') : $run("{$left} disabled user(s) out of sync");
             },
+            '2026_12_15_000001_drop_user_foreign_keys_from_mixed_owner_tables' => function () use ($applied, $run) {
+                $left = DB::table('information_schema.TABLE_CONSTRAINTS')
+                    ->where('CONSTRAINT_SCHEMA', DB::getDatabaseName())
+                    ->whereIn('CONSTRAINT_NAME', [
+                        'process_histories_user_id_foreign', 'wallet_payments_user_id_foreign',
+                        'wallets_user_id_foreign', 'add_vehicle_registrations_user_id_foreign',
+                    ])
+                    ->where('CONSTRAINT_TYPE', 'FOREIGN KEY')
+                    ->pluck('TABLE_NAME');
+                return $left->isEmpty()
+                    ? $applied('no users foreign key on mixed-owner user_id columns')
+                    : $run('users foreign key still on: ' . $left->implode(', '));
+            },
             '2026_12_15_000000_set_pending_status_for_unapproved_agents' => function () use ($applied, $run) {
                 $type = DB::selectOne("SHOW COLUMNS FROM agents LIKE 'status'")->Type ?? '';
                 if (! str_contains($type, "'pending'")) {
