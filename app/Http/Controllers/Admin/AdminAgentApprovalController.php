@@ -86,13 +86,19 @@ class AdminAgentApprovalController extends Controller
         $item->rejection_reason = $request->input('rejection_reason');
         $item->save();
 
+        // Tell the agent why. Rejection still stands if the email fails, but the
+        // failure is logged and the admin is told so they can contact the agent.
         try {
             Mail::to($item->email)->send(new AgentRejectedMessage($item->email, $item->fullname, $item->username, $item->rejection_reason));
-        } catch (\Exception $e) {
-            // Rejection still succeeds even if the notification email fails.
+        } catch (\Throwable $e) {
+            Log::error('Agent rejection email failed', ['agent_id' => $item->id, 'error' => $e->getMessage()]);
+
+            return redirect()->route('admin.agentApprovals.index')
+                ->with('success', 'Agent application rejected.')
+                ->with('error', "The rejection email to {$item->email} could not be sent. Please let the agent know about the decision.");
         }
 
-        return redirect()->route('admin.agentApprovals.index')->with('success', 'Agent application rejected.');
+        return redirect()->route('admin.agentApprovals.index')->with('success', "Agent application rejected. An email with the reason was sent to {$item->email}.");
     }
 
     public function downloadMeansOfIdentification($id)

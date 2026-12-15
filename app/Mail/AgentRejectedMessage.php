@@ -13,6 +13,9 @@ class AgentRejectedMessage extends Mailable
     use Queueable, SerializesModels;
 
     protected $email;
+    protected $fullname;
+    protected $username;
+    protected $rejectionReason;
 
     public function __construct($email, $fullname, $username, $rejectionReason)
     {
