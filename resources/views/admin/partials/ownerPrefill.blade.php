@@ -27,7 +27,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const blank = v => v === null || v === undefined || String(v).trim() === '';
 
-    // Every element with the name (the ownership form has two "ownerfullname" inputs).
     function setValue(name, value) {
         value = blank(value) ? '' : String(value).trim();
         form.querySelectorAll('[name="' + name + '"]').forEach(function (el) {

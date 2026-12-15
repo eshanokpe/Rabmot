@@ -67,7 +67,10 @@
 										
 										<div class="col-sm-6 col-md-6">
 											<label for="inputFullName" class="form-label">Owner's Full Name<span style="color:red;">*</span></label>
-											<input  required type="text" name="ownerfullname" class="form-control" id="fullname" placeholder="Owner's Full Name">		
+											<input  required type="text" name="ownersfullname" class="form-control" id="fullname" placeholder="Owner's Full Name" value="{{ old('ownersfullname') }}">
+											@error('ownersfullname')
+												<span class="text-danger">{{ $message }}</span>
+											@enderror
 										</div>
 
 										<div class="col-sm-6 col-md-6">
@@ -257,8 +260,8 @@
 
                                         <h6 class="mb-0 text-uppercase"><b>New Owners Details</b></h6>
                                         <div class="col-sm-6 col-md-6">
-											<label for="inputAddress2" class="form-label">  Full Name <span style="color:red;">*</span></label>
-											<input required type="text" class="form-control" name="ownerfullname" id="ownerfullname" placeholder="Full Name"> 
+											<label for="ownerfullname" class="form-label"> New Owner's Full Name <span style="color:red;">*</span></label>
+											<input required type="text" class="form-control" name="ownerfullname" id="ownerfullname" placeholder="New Owner's Full Name" value="{{ old('ownerfullname') }}">
 											@error('ownerfullname')
 												<span class="text-danger">{{ $message }}</span>
 											@enderror

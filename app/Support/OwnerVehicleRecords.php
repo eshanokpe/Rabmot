@@ -124,7 +124,8 @@ class OwnerVehicleRecords
         ],
         'ownership' => [
             'owner' => [
-                'name' => 'ownerfullname', 'nin' => 'ownerNIN', 'address' => 'address', 'phone' => 'phonenumber',
+                'name' => 'ownersfullname', 'new_owner_name' => 'ownerfullname', 'nin' => 'ownerNIN',
+                'address' => 'address', 'phone' => 'phonenumber',
                 'email' => 'emailaddress', 'gender' => 'gender', 'occupation' => 'occupation',
             ],
             'vehicle' => [
@@ -174,7 +175,8 @@ class OwnerVehicleRecords
 
         // Owner details: the account first, then the newest record that has each value.
         $account = [
-            'name' => $user->fullname, 'applicant_name' => $user->fullname, 'phone' => $user->phone,
+            'name' => $user->fullname, 'applicant_name' => $user->fullname, 'new_owner_name' => $user->fullname,
+            'phone' => $user->phone,
             'email' => $user->email, 'address' => $user->address, 'gender' => $user->gender, 'state' => $user->state,
         ];
         $ownerFields = [];

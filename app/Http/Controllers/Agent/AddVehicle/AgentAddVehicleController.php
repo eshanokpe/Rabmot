@@ -276,7 +276,7 @@ class AgentAddVehicleController extends Controller
            $vehicleOwnership->user_id =  $agent->id;
            $vehicleOwnership->userType =  'agent';
            $vehicleOwnership->user_email = $agent->email;
-           $vehicleOwnership->ownersfullname = $request->ownerfullname;
+           $vehicleOwnership->ownersfullname = $request->ownersfullname;
            $vehicleOwnership->ownersemail = $request->owneremail;
            $vehicleOwnership->ownersNIN = $request->ownersNIN;
            $vehicleOwnership->category = $request->category;
@@ -287,7 +287,7 @@ class AgentAddVehicleController extends Controller
            $vehicleOwnership->chassisnumber = $request->chassisnumber;
            $vehicleOwnership->enginenumber = $request->enginenumber;
            $vehicleOwnership->vehiclecolor = $request->vehiclecolor;
-           $vehicleOwnership->vehiclepapername = $request->vehiclelicense;
+           $vehicleOwnership->vehiclepapername = $request->vehiclepaper;
            $vehicleOwnership->vehicledocumentname = $request->vehicledocumentname;
            $vehicleOwnership->registeredaddressofvehicle = $request->registeredaddressofvehicle;
            $vehicleOwnership->ownerfullname = $request->ownerfullname;

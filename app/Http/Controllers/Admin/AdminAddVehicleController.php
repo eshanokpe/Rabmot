@@ -314,7 +314,7 @@ class AdminAddVehicleController extends Controller
             $vehicleOwnership->user_id =  $ownerID; 
             $vehicleOwnership->userType = 'Admin';
             $vehicleOwnership->user_email = $admin->email;
-            $vehicleOwnership->ownersfullname = $request->ownerfullname;
+            $vehicleOwnership->ownersfullname = $request->ownersfullname;
             $vehicleOwnership->ownersemail = $request->owneremail;
             $vehicleOwnership->category = $request->category;
             $vehicleOwnership->vehiclemake = $request->vehiclemake;
