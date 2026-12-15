@@ -241,7 +241,7 @@ class AgentAddVehicleController extends Controller
        if($request->hasFile('vehiclelicensepapers')){
            $image = $request->file('vehiclelicensepapers');
            $vehiclelicensepapers = time() . '_' . $image->getClientOriginalName();
-           $image->move(public_path('documents/vehicleownership'), $vehiclelicensepapers);
+           $image->move(public_path('documents/vehicleOwnership'), $vehiclelicensepapers);
        }else{
            $vehiclelicensepapers = null;
        }
@@ -249,7 +249,7 @@ class AgentAddVehicleController extends Controller
        if($request->hasFile('proofofownership')){
            $image = $request->file('proofofownership');
            $proofofownership = time() . '_' . $image->getClientOriginalName();
-           $image->move(public_path('documents/vehicleownership'), $proofofownership);
+           $image->move(public_path('documents/vehicleOwnership'), $proofofownership);
        }else{
            $proofofownership = null;
        }
@@ -257,7 +257,7 @@ class AgentAddVehicleController extends Controller
        if($request->hasFile('agreement')){
            $image = $request->file('agreement');
            $agreement = time() . '_' . $image->getClientOriginalName();
-           $image->move(public_path('documents/vehicleownership'), $agreement);
+           $image->move(public_path('documents/vehicleOwnership'), $agreement);
        }else{
            $agreement = null;
        }
@@ -265,7 +265,7 @@ class AgentAddVehicleController extends Controller
        if($request->hasFile('meansofid')){
            $image = $request->file('meansofid');
            $meansofid = time() . '_' . $image->getClientOriginalName();
-           $image->move(public_path('documents/vehicleownership'), $meansofid);
+           $image->move(public_path('documents/vehicleOwnership'), $meansofid);
        }else{
            $meansofid = null;
        }
