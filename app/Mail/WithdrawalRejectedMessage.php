@@ -13,6 +13,9 @@ class WithdrawalRejectedMessage extends Mailable
     use Queueable, SerializesModels;
 
     protected $email;
+    protected $fullname;
+    protected $amount;
+    protected $rejectionReason;
 
     public function __construct($email, $fullname, $amount, $rejectionReason)
     {
