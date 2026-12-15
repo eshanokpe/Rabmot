@@ -70,6 +70,16 @@
 											<label for="inputFullName" class="form-label">Owner's Full Name<span style="color:red;">*</span></label>
 											<input  required type="text" name="ownerfullname" class="form-control" id="fullname" placeholder="Owner's Full Name">		
 										</div>
+
+										{{-- Shown once an owner with vehicles on record is chosen; filled by the script below. --}}
+										<div class="col-12 d-none" id="copyVehicleRow">
+											<div class="alert alert-info mb-0">
+												<label for="copy_from_id" class="form-label mb-1"><b>This owner already has vehicles on record.</b> Copy details and documents from:</label>
+												<select name="copy_from_id" id="copy_from_id" class="form-select"></select>
+												<small class="text-muted d-block mt-1">The fields below are filled from the chosen vehicle. Check them and change anything that is different. Documents on file are reused unless you upload a new one.</small>
+											</div>
+										</div>
+										<div class="col-12 d-none" id="ownerLookupStatus"></div>
 										
                                         <div class="col-md-12">
 											<label for="inputState" class="form-label">Select Category of Vehicle <span style="color:red;">*</span></label>
@@ -312,6 +322,7 @@
 													<div class="col-md-6 mb-3">
 														<label for="inputAddress2" class="form-label">Vehicle License Papers </label> 
 														<input class="form-control" id="fancy-file-upload" type="file" name="vehiclelicensepapers" >
+														<small class="text-muted d-block on-file" data-doc="vehiclelicensepapers"></small>
 														@error('vehiclelicensepapers')
 															<span class="text-danger">{{ $message }}</span>
 														@enderror
@@ -319,6 +330,7 @@
 													<div class="col-md-6 mb-3">
 														<label for="inputAddress2" class="form-label">Insurance Papers </label>  
 														<input class="form-control" id="fancy-file-upload" type="file" name="insurancepapers" >
+														<small class="text-muted d-block on-file" data-doc="insurancepapers"></small>
 														@error('insurancepapers')
 															<span class="text-danger">{{ $message }}</span>
 														@enderror
@@ -326,6 +338,7 @@
 													<div class="col-md-6 mb-3">
 														<label for="inputAddress2" class="form-label">Road Worthiness Papers </label> 
 														<input class="form-control" id="fancy-file-upload" type="file" name="roadworthinesspapers" >
+														<small class="text-muted d-block on-file" data-doc="roadworthinesspapers"></small>
 														@error('roadworthinesspapers')
 															<span class="text-danger">{{ $message }}</span>
 														@enderror
@@ -333,26 +346,31 @@
 													<div class="col-md-6 mb-3">
 														<label for="inputAddress2" class="form-label">Hackney Permit (if applicable) </label>  
 														<input class="form-control" id="fancy-file-upload" type="file" name="hackneypermitpaper" >
+														<small class="text-muted d-block on-file" data-doc="hackneypermitpaper"></small>
 														
 													</div>
 													<div class="col-md-6 mb-3">
 														<label for="inputAddress2" class="form-label">State Carriage Permit (if applicable) </label>  
 														<input  class="form-control" id="fancy-file-upload" type="file" name="statecarriagepermit"  >
+														<small class="text-muted d-block on-file" data-doc="statecarriagepermit"></small>
 														
 													</div>
 													<div class="col-md-6 mb-3">
 														<label for="inputAddress2" class="form-label">Mid-Year Permit (if applicable) </label>  
 														<input  class="form-control" id="fancy-file-upload" type="file" name="midyearpermit"  >
+														<small class="text-muted d-block on-file" data-doc="midyearpermit"></small>
 													
 													</div>
 													<div class="col-md-6 mb-3">
 														<label for="inputAddress2" class="form-label">Local Government Permit (if applicable) </label>  
 														<input  class="form-control" id="fancy-file-upload" type="file" name="localgovernmentpermit"  >
+														<small class="text-muted d-block on-file" data-doc="localgovernmentpermit"></small>
 														
 													</div>
 													<div class="col-md-6 mb-3">
 														<label for="inputAddress2" class="form-label">Means of ID</label>  <br>
 														<input  class="form-control" id="fancy-file-upload" type="file" name="meansofid" >
+														<small class="text-muted d-block on-file" data-doc="meansofid"></small>
 														@error('meansofid')
 															<span class="text-danger">{{ $message }}</span>
 														@enderror
@@ -378,4 +396,89 @@
         </div> 
     </div>
 </div>
+
+<script>
+// Fill the form from the chosen owner's account and their existing vehicles.
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('form[action="{{ route('admin.vehicle.renewal.store') }}"]');
+    const ownerSelect = document.getElementById('owneremail');
+    const copyRow = document.getElementById('copyVehicleRow');
+    const copySelect = document.getElementById('copy_from_id');
+    const status = document.getElementById('ownerLookupStatus');
+    const lookupUrl = @json(route('admin.vehicle.renewal.ownerDetails'));
+    let vehicles = [];
+
+    const field = name => form.querySelector('[name="' + name + '"]');
+    function setValue(name, value) {
+        const el = field(name);
+        if (!el) return;
+        value = value === null || value === undefined ? '' : String(value).trim();
+        if (el.tagName === 'SELECT') {
+            const match = Array.from(el.options).find(o => o.value.trim() === value);
+            el.value = match ? match.value : '';
+            if (!match) el.selectedIndex = 0;
+        } else {
+            el.value = value;
+        }
+    }
+    function showStatus(text, cls) {
+        status.className = 'col-12' + (text ? '' : ' d-none');
+        status.innerHTML = text ? '<div class="alert alert-' + cls + ' mb-0 py-2">' + text + '</div>' : '';
+    }
+    function showDocuments(docs) {
+        form.querySelectorAll('.on-file').forEach(function (note) {
+            const url = docs && docs[note.dataset.doc];
+            note.innerHTML = url
+                ? 'On file: <a href="#" data-bs-toggle="modal" data-bs-target="#documentPreviewModal" data-preview-url="' + url + '" data-preview-title="Document on file">preview</a>. Leave empty to reuse it.'
+                : '';
+        });
+    }
+    function applyVehicle(id) {
+        const v = vehicles.find(x => String(x.id) === String(id));
+        Object.entries(v ? v.fields : {}).forEach(([name, value]) => setValue(name, value));
+        if (!v) {
+            ['category','vehiclemake','vehiclemodel','year_of_make','platenumber','chassisnumber','enginenumber','vehiclecolor','vehiclename','vehicledocumentname',
+             'vehiclelicenseexpiry','insuranceexpiry','roadworthinessexpiry','hackneypermitexpiry','statecarriagepermitexpiry','hackneydutypermitexpiry','localgovernmentpermitexpiry']
+                .forEach(n => setValue(n, ''));
+        }
+        showDocuments(v ? v.documents : {});
+    }
+
+    ownerSelect.addEventListener('change', function () {
+        const email = ownerSelect.value;
+        vehicles = [];
+        copyRow.classList.add('d-none');
+        copySelect.innerHTML = '';
+        showDocuments({});
+        if (!email) return;
+        showStatus('Loading owner details…', 'secondary');
+
+        fetch(lookupUrl + '?email=' + encodeURIComponent(email), { headers: { 'Accept': 'application/json' } })
+            .then(r => r.ok ? r.json() : Promise.reject(r))
+            .then(function (data) {
+                setValue('ownerfullname', data.owner.fullname);
+                setValue('ownersphonenumber', data.owner.phone);
+                setValue('registeredaddressofvehicle', data.owner.address);
+                setValue('emailAddress', data.owner.email);
+                vehicles = data.vehicles || [];
+
+                if (vehicles.length) {
+                    copySelect.innerHTML = vehicles.map(v => '<option value="' + v.id + '"></option>').join('')
+                        + '<option value="">New vehicle (start blank)</option>';
+                    vehicles.forEach((v, i) => { copySelect.options[i].textContent = v.label; });
+                    copySelect.value = vehicles[0].id;
+                    copyRow.classList.remove('d-none');
+                    applyVehicle(vehicles[0].id);
+                    showStatus('', '');
+                } else {
+                    applyVehicle(null);
+                    showStatus('Owner details filled in. This owner has no vehicles on record yet, so enter the vehicle details below.', 'info');
+                }
+            })
+            .catch(() => showStatus('Could not load this owner\'s details. Please fill the form in manually.', 'warning'));
+    });
+
+    copySelect.addEventListener('change', () => applyVehicle(copySelect.value));
+});
+</script>
 @endsection

@@ -22,6 +22,83 @@ class AdminAddVehicleController extends Controller
         return view('admin.pages.addVehicle.addVehicleRenewal', compact('vehcileType','userEmail'));
     }
 
+    /** Uploaded documents on a vehicle renewal record, with the admin route that previews each. */
+    private const RENEWAL_DOCUMENTS = [
+        'vehiclelicensepapers' => 'vehicle.license.papers.download',
+        'insurancepapers' => 'vehicle.insurance.papers.download',
+        'roadworthinesspapers' => 'vehicle.roadworthiness.download',
+        'hackneypermitpaper' => 'vehicle.hackney.permit.download',
+        'statecarriagepermit' => 'vehicle.state.carriage.permit.download',
+        'midyearpermit' => 'vehicle.midyear.permit.download',
+        'localgovernmentpermit' => 'vehicle.local.government.permit.download',
+        'meansofid' => 'vehicle.means.of.id.download',
+    ];
+
+    /** Fields copied from an existing vehicle record into the Add Vehicle Renewal form. */
+    private const RENEWAL_COPY_FIELDS = [
+        'category', 'vehiclemake', 'vehiclemodel', 'platenumber', 'chassisnumber', 'enginenumber',
+        'vehiclecolor', 'vehiclename', 'vehicledocumentname',
+        'vehiclelicenseexpiry', 'insuranceexpiry', 'roadworthinessexpiry', 'hackneypermitexpiry',
+        'statecarriagepermitexpiry', 'hackneydutypermitexpiry', 'localgovernmentpermitexpiry',
+    ];
+
+    /** A stored document path that points at a real file (the form saves "vehiclerenewals/" when nothing was uploaded). */
+    private function storedDocument(?string $path): ?string
+    {
+        if (!$path || rtrim($path, '/') === 'vehiclerenewals' || !is_file(public_path('documents/' . $path))) {
+            return null;
+        }
+        return $path;
+    }
+
+    /**
+     * JSON for the Add Vehicle Renewal form: the owner's details and their existing vehicles
+     * (newest first) so the form can be filled in when an owner email is chosen.
+     */
+    public function renewalOwnerDetails(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+        $email = $request->query('email');
+        $user = User::where('email', $email)->first();
+        if (!$user) {
+            return response()->json(['message' => 'Owner not found.'], 404);
+        }
+
+        $records = AddVehicleRenewal::where('owneremail', $email)->latest('id')->get();
+        $latest = $records->first();
+
+        $vehicles = $records->unique(fn ($r) => strtoupper(trim((string) $r->platenumber)) ?: 'id' . $r->id)
+            ->values()
+            ->map(function (AddVehicleRenewal $r) {
+                $fields = collect(self::RENEWAL_COPY_FIELDS)->mapWithKeys(fn ($f) => [$f => $r->{$f}])->all();
+                $fields['year_of_make'] = $r->year0fmake;
+
+                $documents = [];
+                foreach (self::RENEWAL_DOCUMENTS as $field => $route) {
+                    if ($this->storedDocument($r->{$field})) {
+                        $documents[$field] = route($route, ['id' => encrypt($r->id)]);
+                    }
+                }
+
+                return [
+                    'id' => $r->id,
+                    'label' => trim(implode(' ', array_filter([$r->platenumber, '-', $r->vehiclemake, $r->vehiclemodel, $r->year0fmake ? "({$r->year0fmake})" : null]))) . ' · added ' . optional($r->created_at)->format('M j, Y'),
+                    'fields' => $fields,
+                    'documents' => $documents,
+                ];
+            });
+
+        return response()->json([
+            'owner' => [
+                'fullname' => $user->fullname ?: $latest?->ownerfullname,
+                'phone' => $user->phone ?: $latest?->ownersphonenumber,
+                'address' => $user->address ?: $latest?->registeredaddressofvehicle,
+                'email' => $user->email,
+            ],
+            'vehicles' => $vehicles,
+        ]);
+    }
+
     public function storeVehicleRenewal(Request $request){
         $request->validate([
             'vehiclelicensepapers' => 'mimes:jpeg,docx,pdf,doc,jpg,png|max:2024',
@@ -139,6 +216,24 @@ class AdminAddVehicleController extends Controller
         $vehiclerenewal->midyearpermit = 'vehiclerenewals/'.$mypdocument;
         $vehiclerenewal->localgovernmentpermit = 'vehiclerenewals/'.$lgpdocument;
         $vehiclerenewal->meansofid = 'vehiclerenewals/'.$moiddocument;
+
+        // Documents copied from one of this owner's existing vehicles (chosen on the form) are
+        // reused for every document the admin did not upload again.
+        if ($request->filled('copy_from_id')) {
+            $source = AddVehicleRenewal::where('id', $request->input('copy_from_id'))
+                ->where('owneremail', $request->owneremail)
+                ->first();
+            if ($source) {
+                foreach (array_keys(self::RENEWAL_DOCUMENTS) as $field) {
+                    $uploaded = $this->storedDocument($vehiclerenewal->{$field});
+                    $existing = $this->storedDocument($source->{$field});
+                    if (!$uploaded && $existing) {
+                        $vehiclerenewal->{$field} = $existing;
+                    }
+                }
+            }
+        }
+
         $saved = $vehiclerenewal->save(); 
 
         if($saved){
