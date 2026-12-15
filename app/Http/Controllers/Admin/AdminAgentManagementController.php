@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\AgentDetailMessage;
 use App\Mail\AgentEmailForgetPassword;
+use App\Mail\AgentReactivatedMessage;
 use App\Mail\AgentSuspendedMessage;
 use App\Models\Agent;
 use App\Models\AgentCommissionTier;
@@ -162,23 +163,22 @@ class AdminAgentManagementController extends Controller
 
         // Only approved agents can be set active/suspended here; pending and rejected
         // applications are decided on the Agent Approvals page.
-        $suspended = false;
+        $change = null; // 'suspended' or 'reactivated' when the status actually flips
         if ($item->approval_status === 'approved' && in_array($request->input('status'), ['active', 'disable'], true)) {
-            $suspended = $item->status === 'active' && $request->input('status') === 'disable';
+            if ($item->status === 'active' && $request->input('status') === 'disable') {
+                $change = 'suspended';
+            } elseif ($item->status === 'disable' && $request->input('status') === 'active') {
+                $change = 'reactivated';
+            }
             $item->status = $request->input('status');
         }
         $item->save();
 
-        if ($suspended && !$this->sendSuspendedEmail($item)) {
-            return redirect()->back()
-                ->with('success', 'Agent account updated successfully')
-                ->with('error', "The suspension email to {$item->email} could not be sent. Please let the agent know.");
+        if (!$change) {
+            return redirect()->back()->with('success', 'Agent account updated successfully');
         }
 
-        return redirect()->back()->with('success', $suspended
-            ? "Agent account updated and suspended. A notification email was sent to {$item->email}."
-            : 'Agent account updated successfully');
-    }
+        return $this->afterStatusEmail($item, $change, "Agent account updated and {$change}.");    }
 
     public function show($id)
     {
@@ -335,10 +335,15 @@ class AdminAgentManagementController extends Controller
         if ($agent->approval_status !== 'approved') {
             return redirect()->back()->with('error', 'This agent has not been approved yet. Review the application under Agent Approvals first.');
         }
+        $wasSuspended = $agent->status === 'disable';
         $agent->status = 'active';
         $agent->save();
 
-        return redirect()->back()->with('success', 'Agent activated successfully.');
+        if (!$wasSuspended) {
+            return redirect()->back()->with('success', 'Agent activated successfully.');
+        }
+
+        return $this->afterStatusEmail($agent, 'reactivated', 'Agent reactivated successfully.');
     }
 
     public function suspend($id)
@@ -351,30 +356,35 @@ class AdminAgentManagementController extends Controller
         $agent->status = 'disable';
         $agent->save();
 
-        if ($wasActive && !$this->sendSuspendedEmail($agent)) {
-            return redirect()->back()
-                ->with('success', 'Agent suspended successfully.')
-                ->with('error', "The suspension email to {$agent->email} could not be sent. Please let the agent know.");
+        if (!$wasActive) {
+            return redirect()->back()->with('success', 'Agent suspended successfully.');
         }
 
-        return redirect()->back()->with('success', $wasActive
-            ? "Agent suspended successfully. A notification email was sent to {$agent->email}."
-            : 'Agent suspended successfully.');
+        return $this->afterStatusEmail($agent, 'suspended', 'Agent suspended successfully.');
     }
 
     /**
-     * Tell the agent their account was suspended. Returns false (and logs) if the email fails;
-     * the suspension itself still stands.
+     * Email the agent that their account was suspended or reactivated, then redirect back.
+     * The status change stands even if the email fails; the failure is logged and the admin
+     * is asked to tell the agent themselves.
      */
-    private function sendSuspendedEmail(Agent $agent): bool
+    private function afterStatusEmail(Agent $agent, string $change, string $successMessage)
     {
+        $mail = $change === 'suspended'
+            ? new AgentSuspendedMessage($agent->email, $agent->fullname, $agent->username)
+            : new AgentReactivatedMessage($agent->email, $agent->fullname, $agent->username);
+
         try {
-            Mail::to($agent->email)->send(new AgentSuspendedMessage($agent->email, $agent->fullname, $agent->username));
-            return true;
+            Mail::to($agent->email)->send($mail);
         } catch (\Throwable $e) {
-            Log::error('Agent suspension email failed', ['agent_id' => $agent->id, 'error' => $e->getMessage()]);
-            return false;
+            Log::error("Agent {$change} email failed", ['agent_id' => $agent->id, 'error' => $e->getMessage()]);
+
+            return redirect()->back()
+                ->with('success', $successMessage)
+                ->with('error', 'The ' . ($change === 'suspended' ? 'suspension' : 'reactivation') . " email to {$agent->email} could not be sent. Please let the agent know.");
         }
+
+        return redirect()->back()->with('success', "{$successMessage} A notification email was sent to {$agent->email}.");
     }
 
     public function resetCredentials($id)
