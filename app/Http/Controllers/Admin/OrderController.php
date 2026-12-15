@@ -189,11 +189,14 @@ class OrderController extends Controller
             return true;
         }
 
-        $customer = User::where('email', $order->user_email)->first()
-            ?? Agent::where('email', $order->user_email)->first();
+        // Look the recipient up in the table matching who placed the order, so an agent is
+        // greeted by their agent name even if a customer account shares the email.
+        $recipient = strtolower((string) $order->userType) === 'agent'
+            ? (Agent::where('email', $order->user_email)->first() ?? User::where('email', $order->user_email)->first())
+            : (User::where('email', $order->user_email)->first() ?? Agent::where('email', $order->user_email)->first());
 
         try {
-            Mail::to($order->user_email)->send(new $mailable($customer));
+            Mail::to($order->user_email)->send(new $mailable($recipient, $order));
         } catch (\Throwable $e) {
             Log::error("Order {$order->id} status email failed: {$e->getMessage()}");
 

@@ -2,7 +2,9 @@
 
 Dear <span style="font-weight: bold;">{{ $fullname }}</span>,
 
-Your order with Rabmot Licensing Agency is currently in the processeing mode. 
+Your order with Rabmot Licensing Agency is currently in the processing mode. 
+
+@include('emails.partials.order-details')
 
 Our team is verifying and confirming your order to ensure the best service. 
 

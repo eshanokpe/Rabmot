@@ -4,6 +4,8 @@ Dear <span style="font-weight: bold;">{{ $fullname }}</span>,
 
 Your order has been successfully delivered to your provided address. 
 
+@include('emails.partials.order-details')
+
 We trust you've received it in perfect condition. 
 
 If you have any questions or need further assistance, 

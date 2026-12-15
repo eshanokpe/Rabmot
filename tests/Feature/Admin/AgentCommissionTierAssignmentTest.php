@@ -6,6 +6,7 @@ use App\Models\Agent;
 use App\Models\AgentCommissionTier;
 use App\Services\AgentReferralCommissionService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -86,7 +87,7 @@ class AgentCommissionTierAssignmentTest extends TestCase
             'location' => 'Lagos',
             'gender' => 'female',
             'commission_tier_id' => $tier->id,
-        ])->assertRedirect();
+        ] + $this->identityDocuments())->assertRedirect();
 
         $agent = Agent::where('email', 'tiered-agent@example.test')->firstOrFail();
         $this->assertEquals($tier->id, $agent->commission_tier_id);
@@ -115,7 +116,7 @@ class AgentCommissionTierAssignmentTest extends TestCase
             'cpassword' => 'password123',
             'location' => 'Lagos',
             'gender' => 'male',
-        ])
+        ] + $this->identityDocuments())
             ->assertRedirect(route('admin.agents'))
             ->assertSessionHas('warning');
 
@@ -123,5 +124,27 @@ class AgentCommissionTierAssignmentTest extends TestCase
             'email' => 'mail-failure@example.test',
             'username' => 'mail-failure-agent',
         ]);
+    }
+
+    /** Admin-created agents need the same identity documents as self-registration. */
+    private function identityDocuments(): array
+    {
+        return [
+            'means_of_identification_type' => 'national_id',
+            'means_of_identification' => UploadedFile::fake()->create('id.pdf', 10, 'application/pdf'),
+            'passport_photograph' => UploadedFile::fake()->image('passport.jpg'),
+        ];
+    }
+
+    protected function tearDown(): void
+    {
+        // The controller moves uploads into public/; remove the ones these tests created.
+        foreach (['tiered-agent', 'mail-failure-agent'] as $username) {
+            foreach (glob(public_path("documents/agentApprovals/*_{$username}_*")) ?: [] as $file) {
+                @unlink($file);
+            }
+        }
+
+        parent::tearDown();
     }
 }
