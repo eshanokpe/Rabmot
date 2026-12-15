@@ -18,6 +18,7 @@ use App\Models\Agent;
 use App\Mail\PendingMode;
 use Mail;
 use App\Mail\InvoiceMail;
+use App\Mail\ReferralCommissionEarnedMessage;
 use App\Models\NewDriverLicense;
 use App\Services\AgentReferralCommissionService;
 use Carbon\Carbon;
@@ -152,6 +153,7 @@ class PaymentController extends Controller{
             $payment->status = $status;
             $payment->save();
 
+            $orderNumber = $payment->orderNo; // used on the history, wallet and commission records below
             Order::where('order_number', $payment->orderNo)->update(['status' => 'paid']);
             \App\Support\ProcessTypeRecords::markPaid($payment->process_id);
             foreach ($cartItems as $cartItem) {
@@ -160,6 +162,8 @@ class PaymentController extends Controller{
 
             $commissionService = new AgentReferralCommissionService();
             $commissionRate = null;
+            $referrer = null;
+            $referralCommissionTotal = 0;
             if (!empty($user->referred_by)) {
                 $referrer = Agent::find($user->referred_by);
                 if ($referrer) {
@@ -214,7 +218,7 @@ class PaymentController extends Controller{
                 $walletPayment->process_type = $item->model->process_type ?? null;
                 $walletPayment->save();
 
-                $commissionService->creditForOrderItem(
+                $commission = $commissionService->creditForOrderItem(
                     $user,
                     $item->price * $item->qty,
                     $item->model->process_id ?? null,
@@ -222,17 +226,35 @@ class PaymentController extends Controller{
                     $item->model->process_type ?? null,
                     $commissionRate
                 );
+                if ($commission) {
+                    $referralCommissionTotal += $commission->amount;
+                }
 
-                Notification::route('mail', $email)->notify(new WalletCreditNotification($walletPayment));
-               
+                // A failed email must not stop the rest of this paid order from being recorded.
+                try {
+                    Notification::route('mail', $email)->notify(new WalletCreditNotification($walletPayment));
+                } catch (\Throwable $e) {
+                    \Log::error('Agent wallet credit email failed', ['agent_id' => $id, 'order' => $orderNumber, 'error' => $e->getMessage()]);
+                }
+            }
+
+            // One email per order to the agent who referred this buyer, with the total commission earned.
+            if ($referrer && $referralCommissionTotal > 0) {
+                try {
+                    Mail::to($referrer->email)->send(new ReferralCommissionEarnedMessage(
+                        $referrer->fullname, $user->fullname, $orderNumber, $referralCommissionTotal, $commissionRate
+                    ));
+                } catch (\Throwable $e) {
+                    \Log::error('Referral commission email failed', ['referrer_id' => $referrer->id, 'order' => $orderNumber, 'error' => $e->getMessage()]);
+                }
             }
             
+            // "Order pending" email to the paying agent (they are an Agent, not a customer User).
             try {
-                $user = User::where('email', $email)->first();
                 Mail::to($user->email)->send(new PendingMode($user));
                 Cart::destroy();
                 return redirect()->route('agent.transactionHistory');
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 \Log::error('Email sending failed: ' . $e->getMessage());
                 // Still destroy cart and redirect, but log the error
                 Cart::destroy();
