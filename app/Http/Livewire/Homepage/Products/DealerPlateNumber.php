@@ -5,11 +5,13 @@ namespace App\Http\Livewire\Homepage\Products;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use App\Http\Livewire\Homepage\Products\Concerns\ResolvesApplicantAccount;
 use App\Models\DealerPlateNumber as DealerPlateNumberModel;
 use App\Models\DealersPlateNumberPrice;
 use App\Models\Order;
+use App\Support\NigerianLgas;
 use Illuminate\Support\Str;
 
 class DealerPlateNumber extends Component
@@ -58,7 +60,7 @@ class DealerPlateNumber extends Component
             'phonenumber'     => 'required|string|min:11|max:15',
             'email'           => 'required|email|max:150',
             'state'           => 'required|string|max:100',
-            'localgovernment' => 'required|string|max:100',
+            'localgovernment' => ['required', Rule::in($this->lgaOptions())],
             'address'         => 'required|string|max:500',
             'companyName'     => 'required|string|max:255',
             'passport'        => 'required|file|mimes:jpg,jpeg,png|max:2048',
@@ -96,7 +98,16 @@ class DealerPlateNumber extends Component
 
     public function updatedState($value)
     {
+        // A new state means the previously picked LGA no longer applies.
+        $this->localgovernment = '';
+        $this->resetErrorBag('localgovernment');
         $this->loadPrice();
+    }
+
+    /** LGAs of the selected state ("Abuja" on this form is the FCT). */
+    protected function lgaOptions(): array
+    {
+        return NigerianLgas::forState($this->state === 'Abuja' ? 'Federal Capital Territory' : $this->state);
     }
 
     protected function loadPrice()
@@ -268,6 +279,8 @@ class DealerPlateNumber extends Component
 
     public function render()
     {
-        return view('livewire.homepage.products.dealer-plate-number');
+        return view('livewire.homepage.products.dealer-plate-number', [
+            'lgas' => $this->lgaOptions(),
+        ]);
     }
 }

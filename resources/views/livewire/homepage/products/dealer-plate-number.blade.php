@@ -85,8 +85,9 @@
                                     <li>Company letter head (PDF or image, max 2MB)</li>
                                 </ul>
                             </div>
-                            <button type="submit" class="btn btn-primary-custom btn-lg px-5">
-                                Start Application <i class="fas fa-arrow-right ml-2"></i>
+                            <button type="submit" class="btn btn-primary-custom btn-lg px-5" wire:loading.attr="disabled" wire:target="nextStep">
+                                <span wire:loading.remove wire:target="nextStep">Start Application <i class="fas fa-arrow-right ml-2"></i></span>
+                                <span wire:loading wire:target="nextStep"><i class="fas fa-spinner fa-spin"></i> Please wait...</span>
                             </button>
                         </div>
                         @endif
@@ -148,7 +149,12 @@
                                 </div>
                                 <div class="col-md-6 mb-4">
                                     <label class="form-label">Local Government <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control @error('localgovernment') is-invalid @enderror" wire:model.live="localgovernment">
+                                    <select class="form-control @error('localgovernment') is-invalid @enderror" wire:model.lazy="localgovernment" @disabled(empty($lgas))>
+                                        <option value="">{{ empty($lgas) ? '-- Select State first --' : '-- Select Local Government --' }}</option>
+                                        @foreach($lgas as $lgaOption)
+                                            <option value="{{ $lgaOption }}">{{ $lgaOption }}</option>
+                                        @endforeach
+                                    </select>
                                     @error('localgovernment') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                                 <div class="col-md-12 mb-4">
@@ -169,7 +175,7 @@
 
                             <div class="row mt-2">
                                 <div class="col-6"><button type="button" class="btn btn-outline-secondary" wire:click="previousStep"><i class="fas fa-arrow-left"></i> Back</button></div>
-                                <div class="col-6 text-right"><button type="submit" class="btn btn-primary-custom">Continue <i class="fas fa-arrow-right"></i></button></div>
+                                <div class="col-6 text-right"><button type="submit" class="btn btn-primary-custom" wire:loading.attr="disabled" wire:target="nextStep"><span wire:loading.remove wire:target="nextStep">Continue <i class="fas fa-arrow-right"></i></span><span wire:loading wire:target="nextStep"><i class="fas fa-spinner fa-spin"></i> Please wait...</span></button></div>
                             </div>
                         </div>
                         @endif
@@ -232,9 +238,10 @@
                                 <div class="col-6 text-right">
                                     <button type="submit" class="btn btn-primary-custom"
                                         wire:loading.attr="disabled"
-                                        wire:target="means_of_id,passport,caccertificate,companyletterhead">
-                                        <span wire:loading.remove wire:target="means_of_id,passport,caccertificate,companyletterhead">Continue <i class="fas fa-arrow-right"></i></span>
+                                        wire:target="nextStep,means_of_id,passport,caccertificate,companyletterhead">
+                                        <span wire:loading.remove wire:target="nextStep,means_of_id,passport,caccertificate,companyletterhead">Continue <i class="fas fa-arrow-right"></i></span>
                                         <span wire:loading wire:target="means_of_id,passport,caccertificate,companyletterhead"><i class="fas fa-spinner fa-spin"></i> Uploading...</span>
+                                        <span wire:loading wire:target="nextStep"><i class="fas fa-spinner fa-spin"></i> Please wait...</span>
                                     </button>
                                 </div>
                             </div>
@@ -287,7 +294,7 @@
                             </div>
                             <div class="row mt-4">
                                 <div class="col-6"><button type="button" class="btn btn-outline-secondary" wire:click="previousStep"><i class="fas fa-arrow-left"></i> Back</button></div>
-                                <div class="col-6 text-right"><button type="submit" class="btn btn-success">Proceed to Payment <i class="fas fa-lock"></i></button></div>
+                                <div class="col-6 text-right"><button type="submit" class="btn btn-success" wire:loading.attr="disabled" wire:target="nextStep"><span wire:loading.remove wire:target="nextStep">Proceed to Payment <i class="fas fa-lock"></i></span><span wire:loading wire:target="nextStep"><i class="fas fa-spinner fa-spin"></i> Please wait...</span></button></div>
                             </div>
                         </div>
                         @endif

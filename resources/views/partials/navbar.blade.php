@@ -71,15 +71,6 @@
                         </a>
                     </li>
                     <li>
-                        <a 
-                            class="nav-link font-medium transition-colors duration-200 text-white hover:text-yellow-400" 
-                            href="{{ route('community') }}" 
-                            id="a-nav"
-                        >
-                            Community
-                        </a>
-                    </li>
-                    <li>
                         <a href="{{ auth()->check() ? route('home') : route('processpapers') }}" id="a-nav">
                             <button 
                                 class="px-6 py-2 bg-white hover:bg-yellow-400 text-[#142444] font-semibold rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
@@ -139,12 +130,6 @@
                 class="block py-2 font-medium text-white hover:text-yellow-400 transition-colors"
             >
                 Contact Us
-            </a>
-            <a 
-                href="{{ route('community') }}" 
-                class="block py-2 font-medium text-white hover:text-yellow-400 transition-colors"
-            >
-                Community
             </a>
             <a href="{{ auth()->check() ? route('home') : route('processpapers') }}" class="block mt-5">
                 <button 

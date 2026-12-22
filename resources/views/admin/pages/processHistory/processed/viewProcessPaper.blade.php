@@ -137,14 +137,21 @@
                                             <div class="mb-3 ">
                                                 <label class="form-label required">Delivery Option</label>
                                                 <input type="email" class="form-control"  autocomplete="off" disabled value="{{ $items->delivery_option}}"/>
+                                                @php
+                                                    // Location / office address are only asked for on "Pick Up"; say so instead of showing an empty box.
+                                                    $isPickup = \Illuminate\Support\Str::contains(strtolower((string) $items->delivery_option), 'pick');
+                                                    $pickupNa = $isPickup
+                                                        ? 'Not provided'
+                                                        : 'Not applicable – not on the form for "' . ($items->delivery_option ?: 'this delivery option') . '"';
+                                                @endphp
                                             </div>
                                             <div class="mb-3 ">
                                                 <label class="form-label required">Location</label>
-                                                <textarea  class="form-control"  autocomplete="off" disabled >{{ $items->location}}</textarea>
+                                                <textarea  class="form-control"  autocomplete="off" disabled placeholder="{{ $pickupNa }}">{{ $isPickup ? $items->location : '' }}</textarea>
                                             </div>
                                             <div class="mb-3 ">
                                                 <label class="form-label required">Lagos Address</label>
-                                                <textarea  class="form-control"  autocomplete="off" disabled >{{ $items->lagos_address}}</textarea>
+                                                <textarea  class="form-control"  autocomplete="off" disabled placeholder="{{ $pickupNa }}">{{ $isPickup ? $items->lagos_address : '' }}</textarea>
                                             </div>
                                             
                                             <div class="mb-3 ">
