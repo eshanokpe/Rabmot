@@ -46,7 +46,8 @@ Route::get('/verification/notice', [VerificationController::class, 'notice'])->n
 Auth::routes(); 
 
 Route::get('/', [FrontendController::class, 'index'])->name('index');
-Route::get('/signin', [FrontendController::class, 'signin'])->name('signin');
+// Old address of the sign-in page.
+Route::redirect('/signin', '/login')->name('signin');
 Route::get('/signup', [FrontendController::class, 'signup'])->name('signup');
 Route::get('/pricing', [PriceController::class, 'pricing'])->name('pricing'); 
 Route::get('/processpapers', [FrontendController::class, 'processpapers'])->name('processpapers');
