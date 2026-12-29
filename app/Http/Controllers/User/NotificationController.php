@@ -67,15 +67,15 @@ class NotificationController extends Controller
     }
 
     /**
-     * Mark ALL unread notifications as read (AJAX-friendly).
+     * Mark all of the customer's unread notifications as read.
      */
-    public function markAllAsRead(): JsonResponse
+    public function markAllAsRead(): RedirectResponse
     {
         Notifications::forUser(Auth::id())
             ->unread()
             ->update(['read_at' => now()]);
 
-        return response()->json(['success' => true, 'message' => 'All notifications marked as read.']);
+        return redirect()->route('home.notifications.index')->with('success', 'All notifications marked as read.');
     }
 
     /**

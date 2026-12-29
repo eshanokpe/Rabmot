@@ -154,11 +154,12 @@ Route::middleware(['auth'])->group(function () {
 }); 
 Route::middleware(['auth'])->prefix('notifications')->name('home.notifications.')->group(function () {
     Route::get('/',                  [NotificationController::class, 'index'])->name('index');
+    Route::post('/mark-all-read',    [NotificationController::class, 'markAllAsRead'])->name('read-all');
+    // Before /{id}, which would otherwise catch it.
+    Route::get('/unread-count',      [NotificationController::class, 'unreadCount'])->name('unread-count');
     Route::get('/{id}',              [NotificationController::class, 'show'])->name('show');
     Route::get('/{id}/read',       [NotificationController::class, 'markAsRead'])->name('read');
-    Route::get('/mark-all-read',   [NotificationController::class, 'markAllAsRead'])->name('read-all');
     Route::delete('/{id}',           [NotificationController::class, 'destroy'])->name('destroy');
-    Route::get('/unread-count',      [NotificationController::class, 'unreadCount'])->name('unread-count');
 });
  
  
