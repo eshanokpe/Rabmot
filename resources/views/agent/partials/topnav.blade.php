@@ -51,10 +51,10 @@
                                 <a class="dropdown-item" href="{{ route('agent.notifications.markAsRead', $notification->id) }}">
                                     <div class="d-flex align-items-center">
                                         <div class="flex-grow-1 notification-item">
-                                            <h6 class="msg-name"><snap><b>{{ $notification->data['title'] ?? 'Notification' }}</b></snap>
+                                            <h6 class="msg-name"><snap><b>{{ $notification->title ?? 'Notification' }}</b></snap>
                                                 <span class="msg-time float-end">{{ $notification->created_at->diffForHumans() }}</span>
                                             </h6>
-                                            <p class="msg-info">{{ $notification->data['message'] ?? 'No details available' }}</p>
+                                            <p class="msg-info">{{ strip_tags($notification->message ?? 'No details available') }}</p>
                                         </div>
                                         <style>
                                             .notification-item {

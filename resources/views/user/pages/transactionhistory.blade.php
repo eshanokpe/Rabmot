@@ -30,6 +30,22 @@
 						</div>
 					</div>
 
+                    @if (session('success'))
+                        <div class="mb-6 bg-green-50 border-l-4 border-green-500 p-4 rounded-lg shadow-sm">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <i class="bx bx-check-circle text-green-500 text-lg"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-green-700">{{ session('success') }}</p>
+                                </div>
+                                <button onclick="this.parentElement.remove()" class="ml-auto text-green-400 hover:text-green-600">
+                                    <i class="bx bx-x"></i>
+                                </button>
+                            </div>
+                        </div>
+                    @endif
+
 					<!-- Stats Cards -->
 					@if($transactionhistory->count() > 0)
 						<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">

@@ -46,8 +46,8 @@ class AppServiceProvider extends ServiceProvider
                 $notifications = Notifications::forUser($userId)->unread()->latest()->take(5)->get();
             } elseif (Auth::guard('agent')->check()) {
                 $userId = Auth::guard('agent')->id();
-                $notificationCount = Notifications::forUser($userId)->unread()->count();
-                $notifications = Notifications::forUser($userId)->unread()->latest()->take(5)->get();
+                $notificationCount = Notifications::forAgent($userId)->unread()->count();
+                $notifications = Notifications::forAgent($userId)->unread()->latest()->take(5)->get();
             }
 
             $view->with([

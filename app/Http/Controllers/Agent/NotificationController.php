@@ -2,33 +2,30 @@
 
 namespace App\Http\Controllers\Agent;
 
-use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Notifications;
+use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
     public function index()
     {
-        $userAgent = Auth::guard('agent')->user();
+        $notificationsIndex = Notifications::forAgent(Auth::guard('agent')->id())->latest()->latest('id')->paginate(20);
 
-        $notificationsIndex = $userAgent->notifications; 
         return view('agent.notifications.index', compact('notificationsIndex'));
     }
 
+    /** Opening a notification from the bell also marks it read. */
     public function markAsRead($id)
     {
-        $userAgent = Auth::guard('agent')->user();
-        $notification = $userAgent->notifications()->findOrFail($id);
-        $notification->markAsRead();
-        return view('agent.notifications.show', compact('notification'));
+        return $this->show($id);
     }
 
     public function show($id)
     {
-        $userAgent = Auth::guard('agent')->user();
-        $notification = $userAgent->notifications()->findOrFail($id);
+        $notification = Notifications::forAgent(Auth::guard('agent')->id())->findOrFail($id);
         $notification->markAsRead();
+
         return view('agent.notifications.show', compact('notification'));
     }
-} 
+}

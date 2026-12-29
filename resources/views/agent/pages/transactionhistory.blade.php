@@ -66,6 +66,12 @@
 								<h4 class="mb-0">Transaction History</h4>
 							</div>
 							<hr/>
+							@if (session('success'))
+								<div class="alert alert-success alert-dismissible fade show" role="alert">
+									{{ session('success') }}
+									<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+								</div>
+							@endif
 							<div class="table-responsive">
 								<table id="example" class="table table-striped table-bordered" style="width:100%">
 									<thead>

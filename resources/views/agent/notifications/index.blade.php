@@ -73,14 +73,15 @@
                                     @foreach($notificationsIndex as $notification)
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
                                             <div>
-                                                <h6 class="mb-1">{{ $notification->data['title'] ?? 'Notification' }}</h6>
-                                                <p class="mb-1">{{ Str::limit($notification->data['message'] ?? 'No details available', 100) }}</p>
+                                                <h6 class="mb-1">{{ $notification->title ?? 'Notification' }}</h6>
+                                                <p class="mb-1">{{ Str::limit(strip_tags($notification->message ?? 'No details available'), 100) }}</p>
                                                 <small>{{ $notification->created_at->diffForHumans() }}</small>
                                             </div>
                                             <a href="{{ route('agent.notifications.show', $notification->id) }}" class="btn btn-sm btn-primary">View</a>
                                         </li>
                                     @endforeach
                                 </ul>
+                                <div class="mt-3">{{ $notificationsIndex->links() }}</div>
                             @endif
                         </div>
                     </div>

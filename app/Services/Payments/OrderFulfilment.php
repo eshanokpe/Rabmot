@@ -10,6 +10,7 @@ use App\Models\ChangeOfOwnership;
 use App\Models\DealerPlateNumber;
 use App\Models\InternationalDriverLicense;
 use App\Models\NewDriverLicense;
+use App\Models\Notifications;
 use App\Models\Order;
 use App\Models\PaymentModel;
 use App\Models\ProcessHistory;
@@ -33,7 +34,7 @@ use Illuminate\Support\Str;
  * them to the admin order queue (process history), takes any wallet credit the customer used, and
  * for agents credits the self-rebate and the referrer's commission. Runs once per payment, however many times it is called (row lock).
  * Everything comes from the database, not the browser session, so the webhook can run it too.
- * Emails go out after the records are saved; a failed email never undoes a payment.
+ * Emails and bell notifications go out after the records are saved; if one fails, the payment stands.
  */
 class OrderFulfilment
 {
@@ -80,6 +81,9 @@ class OrderFulfilment
                 $this->wallet->debit($locked);
                 $this->fulfilCustomerOrder($locked);
             }
+
+            // First in line, so slow email never delays the notice on the site.
+            array_unshift($this->mail, fn () => $this->notifyInApp($locked));
 
             return true;
         });
@@ -240,6 +244,46 @@ class OrderFulfilment
         $this->mail[] = fn () => Mail::to($agent->email)->send(new PendingMode($agent, $placed));
     }
 
+    /** Bell notifications: one for the payer and one for the admin team. */
+    private function notifyInApp(PaymentModel $payment): void
+    {
+        $naira = fn ($amount) => '₦'.number_format((float) $amount, 2);
+        $isAgent = $payment->payer_type === PaymentModel::PAYER_AGENT;
+        $payer = match ($payment->payer_type) {
+            PaymentModel::PAYER_AGENT => Agent::find($payment->payer_id),
+            PaymentModel::PAYER_USER => User::find($payment->payer_id),
+            default => User::where('email', $payment->email)->first(),
+        };
+
+        $credit = (float) $payment->wallet_amount - (float) $payment->wallet_shortfall;
+        $paid = collect([
+            $payment->amount > 0 ? $naira($payment->amount) : null,
+            $credit > 0 ? $naira($credit).' wallet credit' : null,
+        ])->filter()->implode(' and ');
+
+        Notifications::create([
+            'userType' => 'admin',
+            'user_email' => $payment->email,
+            'fullname' => $payment->full_name,
+            'type' => Notifications::TYPE_PAYMENT_RECEIVED,
+            'title' => 'Payment received',
+            'message' => ($isAgent ? 'Agent ' : '').($payment->full_name ?: $payment->email)." paid {$paid} for order {$payment->orderNo}. It is waiting in the Order Queue."
+                .($payment->wallet_shortfall > 0 ? ' Wallet credit was '.$naira($payment->wallet_shortfall).' short; please review.' : ''),
+        ]);
+
+        if ($payer) {
+            Notifications::create([
+                'user_id' => $payer->id,
+                'user_email' => $payer->email,
+                'fullname' => $payer->fullname,
+                'userType' => $isAgent ? 'agent' : 'user',
+                'type' => Notifications::TYPE_PAYMENT,
+                'title' => 'Payment received',
+                'message' => "We received your payment of {$paid} for order {$payment->orderNo}. Your application is now being processed.",
+            ]);
+        }
+    }
+
     /** Homepage applications name their service; dashboard carts use other names, so also mark by process ID. */
     private function markServiceRecordPaid(PaymentModel $payment): void
     {
@@ -273,7 +317,7 @@ class OrderFulfilment
             try {
                 $send();
             } catch (\Throwable $e) {
-                Log::error('Payment email failed', ['error' => $e->getMessage()]);
+                Log::error('Payment email or notification failed', ['error' => $e->getMessage()]);
             }
         }
         $this->mail = [];

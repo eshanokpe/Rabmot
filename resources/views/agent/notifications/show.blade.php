@@ -68,8 +68,8 @@
                         </div>
                         
                         <div class="card-body">
-                            <p><strong>Title:</strong> {{ $notification->data['title'] ?? 'Notification' }}</p>
-                            <p><strong>Message:</strong> {{ $notification->data['message'] ?? 'No details available' }}</p>
+                            <p><strong>Title:</strong> {{ $notification->title ?? 'Notification' }}</p>
+                            <p><strong>Message:</strong> {{ strip_tags($notification->message ?? 'No details available') }}</p>
                             <p><strong>Date:</strong> {{ $notification->created_at->format('F j, Y, g:i a') }}</p>
                             <p><strong>Status:</strong> 
                                 @if($notification->read_at)
@@ -78,31 +78,6 @@
                                     <span class="badge bg-warning">Unread</span>
                                 @endif
                             </p>
-                            <p><strong>Expiries:</strong></p>
-                            <ul>
-                                @if(!empty($notification->data['expiries']))
-                                    @foreach($notification->data['expiries'] as $field => $date)
-                                        @php
-                                            // Map the field keys to user-friendly labels
-                                            $fieldLabels = [
-                                                'vehiclelicenseexpiry' => 'Vehicle License',
-                                                'insuranceexpiry' => 'Insurance',
-                                                'roadworthinessexpiry' => 'Road Worthiness',
-                                                'hackneypermitexpiry' => 'Hackney Permit',
-                                                'statecarriagepermitexpiry' => 'State Carriage Permit',
-                                                'hackneydutypermitexpiry' => 'Mid-Year Permit',
-                                                'localgovernmentpermitexpiry' => 'Local Government Permit',
-                                            ];
-                
-                                            // Use the mapped label if available, otherwise fallback to formatted key
-                                            $label = $fieldLabels[$field] ?? ucfirst(str_replace('_', ' ', $field));
-                                        @endphp
-                                        <li>{{ $label }}: {{ $date }}</li>
-                                    @endforeach
-                                @else
-                                    <li>No expiry details available.</li>
-                                @endif
-                            </ul>
                         </div>
 
                     </div>
