@@ -99,3 +99,13 @@ php -v
 
 brew unlink php
 brew link --force php@8.2
+
+Seerbit package's own docs:
+
+Card number: 5123 4500 0000 0008 (Mastercard)
+Expiry: any future date, e.g. 06/30
+CVV: 100
+
+Card number	4084 0840 8408 4081
+Expiry	any future date, e.g. 12/30
+CVV	408
