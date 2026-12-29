@@ -16,6 +16,9 @@ return [
     // Charges are in naira; Paystack takes amounts in kobo.
     'currency' => 'NGN',
 
+    // The smallest charge Paystack accepts, in naira.
+    'minimum_charge' => 50,
+
     // Seconds to wait for the Paystack API before giving up.
     'timeout' => (int) env('PAYSTACK_TIMEOUT', 30),
 ];

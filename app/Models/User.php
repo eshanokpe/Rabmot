@@ -87,32 +87,21 @@ class User extends Authenticatable
         return $this->tokens()->latest()->value('token_count') ?? 0;
     }
 
-    public function wallet()
-    {
-        return $this->hasOne(Wallet::class);
-    }
-
     public function processHistories()
     {
         return $this->hasMany(ProcessHistory::class, 'user_id');
     }
 
+    /** Credits get their own row, next to the debits CustomerWallet writes; the balance is their sum. */
     public function addToWallet($amount)
     {
-         $wallet = $this->wallet; 
-
-        if ($wallet) {
-            $wallet->amount += $amount; 
-            $wallet->save(); 
-        } else {
-            $this->wallet()->create([
-                'amount' => $amount,  
-                'user_email' => $this->email,
-                'userType' => 'user',
-                'status' => 0
-
-            ]);
-        }
+        Wallet::create([
+            'user_id' => $this->id,
+            'user_email' => $this->email,
+            'userType' => 'user',
+            'amount' => $amount,
+            'status' => 0,
+        ]);
     }
 
 }

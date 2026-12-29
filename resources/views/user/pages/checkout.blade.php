@@ -220,28 +220,6 @@
                                             </button>
                                         </div>
                                     </form>
-
-                                    <!-- Wallet Balance -->
-                                    @if(isset($walletBalance))
-                                        <div class="mt-4 p-3 bg-gray-50 rounded-lg">
-                                            <div class="flex justify-between items-center">
-                                                <span class="text-sm text-gray-600">Wallet Balance</span>
-                                                <span class="font-medium text-gray-900">₦{{ number_format($walletBalance, 2) }}</span>
-                                            </div>
-                                            <div class="flex items-center gap-2 mt-2">
-                                                <input type="checkbox" 
-                                                    id="use_wallet_balance" 
-                                                    name="use_wallet_balance" 
-                                                    value="1"
-                                                    class="w-4 h-4 text-[#142444] border-gray-300 rounded focus:ring-[#142444]">
-                                                <label for="use_wallet_balance" class="text-sm text-gray-600 cursor-pointer">
-                                                    Use wallet balance
-                                                </label>
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                    <input type="hidden" id="total" value="{{ $totalToDisplay ?? 0 }}">
                                 </div>
                             </div>
                         </div>
@@ -384,6 +362,31 @@
                                 <input type="hidden" name="orderNo" value="{{ $orderNumber ?? '' }}">
                                 <input type="hidden" name="total" id="totalInput" value="{{ $totalToDisplay ?? 0 }}">
 
+                                <!-- Wallet credit: PaymentController works out the amount again; this only shows it. -->
+                                @if($walletCredit > 0)
+                                    @php $payWithWallet = round($totalToDisplay - $walletCredit, 2); @endphp
+                                    <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm text-gray-600">Wallet Balance</span>
+                                            <span class="font-medium text-gray-900">₦{{ number_format($walletBalance, 2) }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2 mt-2">
+                                            <input type="checkbox"
+                                                id="use_wallet_balance"
+                                                name="use_wallet_balance"
+                                                value="1"
+                                                data-total="{{ $totalToDisplay }}"
+                                                data-total-text="₦{{ number_format($totalToDisplay, 2) }}"
+                                                data-wallet-total="{{ $payWithWallet }}"
+                                                data-wallet-total-text="₦{{ number_format($payWithWallet, 2) }}"
+                                                class="w-4 h-4 text-[#142444] border-gray-300 rounded focus:ring-[#142444]">
+                                            <label for="use_wallet_balance" class="text-sm text-gray-600 cursor-pointer">
+                                                Use ₦{{ number_format($walletCredit, 2) }} from my wallet and pay ₦{{ number_format($payWithWallet, 2) }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                @endif
+
                                 <!-- Submit Button -->
                                 <div class="mt-6 text-center">
                                     <button type="submit" 
@@ -391,7 +394,7 @@
                                         <i class="bx bx-lock-alt mr-2"></i>
                                         Make Payment
                                     </button>
-                                    <p class="mt-3 text-xs text-gray-500">
+                                    <p class="mt-3 text-xs text-gray-500" id="paystack-note">
                                         <i class="bx bx-shield-quarter mr-1"></i>
                                         You will be taken to Paystack to pay securely. Rabmot never sees your card details.
                                     </p>
@@ -526,20 +529,18 @@
         const totalInput = document.getElementById('totalInput');
         
         if (walletCheckbox && totalDisplay && totalInput) {
-            const walletBalance = {{ $walletBalance ?? 0 }};
-            const initialTotal = {{ $totalToDisplay ?? 0 }};
+            const paystackNote = document.getElementById('paystack-note');
+            const showTotal = function() {
+                const data = walletCheckbox.dataset;
+                totalDisplay.innerText = walletCheckbox.checked ? data.walletTotalText : data.totalText;
+                totalInput.value = walletCheckbox.checked ? data.walletTotal : data.total;
+                // Nothing left to pay means no trip to Paystack.
+                if (paystackNote) paystackNote.classList.toggle('hidden', Number(totalInput.value) === 0);
+            };
 
-            walletCheckbox.addEventListener('change', function() {
-                let updatedTotal = initialTotal;
-                
-                if (this.checked) {
-                    updatedTotal = Math.max(0, initialTotal - walletBalance);
-                }
-                
-                const formattedTotal = '₦' + updatedTotal.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
-                totalDisplay.innerText = formattedTotal;
-                totalInput.value = updatedTotal;
-            });
+            walletCheckbox.addEventListener('change', showTotal);
+            // The browser may restore a ticked box when the customer comes back to this page.
+            window.addEventListener('pageshow', showTotal);
         }
     });
 </script>

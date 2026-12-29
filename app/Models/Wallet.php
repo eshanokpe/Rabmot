@@ -14,6 +14,8 @@ class Wallet extends Model
         'user_email',
         'userType',
         'amount',
+        'payment_id',
+        'order_number',
         'bank',
         'account_number',
         'account_name',

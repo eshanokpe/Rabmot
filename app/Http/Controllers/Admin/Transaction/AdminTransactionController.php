@@ -27,7 +27,7 @@ class AdminTransactionController extends Controller
         $data['totalAmountIDL'] = PaymentModel::where('process_type','International Driver License')->sum('amount');
         $data['totalAmountDPN']= PaymentModel::where('process_type','Dealers Plate Number')->sum('amount');
         $data['totalAmountOP'] = PaymentModel::where('process_type','Other Permit')->sum('amount');
-        $data['totalAmountwithdraw'] = Wallet::latest()->sum('amount');
+        $data['totalAmountwithdraw'] = Wallet::where('userType', 'agent')->sum('amount');
   
         $transactions = PaymentModel::query();
         if (!empty($filters['date_from'])) {

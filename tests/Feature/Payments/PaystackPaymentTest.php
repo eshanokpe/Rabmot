@@ -103,7 +103,7 @@ class PaystackPaymentTest extends TestCase
         $order = $this->order(['user_id' => $user->id, 'user_email' => $user->email, 'userType' => 'user', 'total' => 25000.5]);
 
         $response = $this->actingAs($user)
-            ->withSession(['checkout_amount' => ['order' => $order->order_number, 'total' => 25000.5, 'wallet' => 0]])
+            ->withSession(['checkout_amount' => ['order' => $order->order_number, 'total' => 25000.5]])
             ->post(route('home.payment.initiate'), [
                 'orderNo' => $order->order_number, 'total' => '25,000.50', 'email' => $user->email, 'fullname' => $user->fullname,
                 'process_id' => $order->process_id, 'process_type' => 'New Driver License', 'delivery_option' => 'Scan and Send to Mail',
@@ -122,20 +122,16 @@ class PaystackPaymentTest extends TestCase
             && $r->hasHeader('Authorization', 'Bearer '.self::SECRET));
     }
 
-    public function test_customer_can_pay_the_wallet_reduced_total_but_not_a_made_up_one()
+    public function test_customer_cannot_pay_a_made_up_total()
     {
         $user = User::factory()->create();
         $order = $this->order(['user_id' => $user->id, 'user_email' => $user->email, 'userType' => 'user', 'total' => 20000]);
-        $session = ['checkout_amount' => ['order' => $order->order_number, 'total' => 20000, 'wallet' => 1500]];
-        $form = ['orderNo' => $order->order_number, 'email' => $user->email, 'fullname' => $user->fullname, 'process_id' => $order->process_id, 'process_type' => 'x'];
 
-        $this->actingAs($user)->withSession($session)->post(route('home.payment.initiate'), $form + ['total' => 18500])
-            ->assertRedirect(self::AUTH_URL);
-        $this->assertEquals(18500, PaymentModel::where('orderNo', $order->order_number)->value('amount'));
-
-        $this->actingAs($user)->withSession($session)->post(route('home.payment.initiate'), $form + ['total' => 100])
+        $this->actingAs($user)->withSession(['checkout_amount' => ['order' => $order->order_number, 'total' => 20000]])
+            ->post(route('home.payment.initiate'), ['orderNo' => $order->order_number, 'email' => $user->email, 'fullname' => $user->fullname,
+                'process_id' => $order->process_id, 'process_type' => 'x', 'total' => 100])
             ->assertSessionHas('error');
-        $this->assertSame(1, PaymentModel::where('orderNo', $order->order_number)->count());
+        $this->assertSame(0, PaymentModel::where('orderNo', $order->order_number)->count());
     }
 
     public function test_customer_callback_records_a_verified_payment_once()
@@ -296,7 +292,7 @@ class PaystackPaymentTest extends TestCase
         $user = User::factory()->create();
         $order = $this->order(['user_id' => $user->id, 'user_email' => $user->email, 'userType' => 'user']);
         $this->actingAs($user)
-            ->withSession(['checkout_amount' => ['order' => $order->order_number, 'total' => 10000, 'wallet' => 0]])
+            ->withSession(['checkout_amount' => ['order' => $order->order_number, 'total' => 10000]])
             ->post(route('home.payment.initiate'), ['orderNo' => $order->order_number, 'total' => 10000, 'email' => $user->email, 'process_id' => $order->process_id])
             ->assertSessionHas('error', fn ($m) => str_contains($m, 'could not start your payment'));
 

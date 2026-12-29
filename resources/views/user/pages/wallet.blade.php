@@ -1,42 +1,5 @@
 @extends('user.layouts.app') 
 @section('content') 
-<style>
-    .order-status {
-        padding: 5px;
-        border: 1px solid #ccc;
-        margin: 5px;
-        border-radius: 4px;
-        align-items: center;
-    }
-    
-    .pending {
-        background-color: yellow  !important;
-        color: black  !important;
-    }
- 
-    .processing {
-        background-color: orange  !important;
-        color: white  !important;
-    }
-
-    .ready {
-        background-color: blue !important; 
-        color: white  !important;
-    }
-
-    .delivery {
-        background-color: green  !important;
-        color: white  !important;
-    }
-
-    .delivered {
-        background-color: teal  !important;
-        color: white  !important;
-    }
-
-</style>
-
-
 	<!-- wrapper -->
 	<div class="wrapper">
 		<!--page-wrapper--> 
@@ -124,8 +87,8 @@
                                         <div class="card-body">
                                             <div class="row">
                                                 <div class="col">
-                                                    <h6 class="mb-1 text-muted">Total Withdraw</h6>
-                                                    <span class="mb-0 h5 font-weight-bold">₦ {{number_format($totalWithdrawAmount, 2,'.',',')}}</span>
+                                                    <h6 class="mb-1 text-muted">Total Spent</h6>
+                                                    <span class="mb-0 h5 font-weight-bold">₦ {{number_format($totalSpent, 2,'.',',')}}</span>
                                                 </div>
                                                 <div class="col-auto">
                                                     <div class="">
@@ -138,53 +101,19 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col-xl-6 col-md-6 p-2">
+                                <div class="col-12 p-2">
                                     <div class="card card-stats">
                                         <div class="card-body">
                                             <div class="card-title">
-                								<h5 class="mb-0">Withdraw</h5>
-                							</div>
-						                    <form class="form-horizontal form-material" action="{{ route('agent.create')}}" method="POST">
-                                                @csrf
-                                                <div class="form-group col-md-12 mb-3">
-                                                    <label for="amount">Amount(NGN)</label>
-                                                    <input type="number" placeholder="Enter amount" class="form-control" name="amount" value="" required=""> 
-                                                </div>
-                                                <div class="form-group col-md-12 mb-3">
-                                                    <label for="amount">Bank Type</label>
-                                                    <input type="text" placeholder="Enter bank name " class="form-control" name="bank"  required=""> 
-                                                </div>
-                                                <div class="form-group col-md-12 mb-3">
-                                                    <label for="amount">Account Number</label>
-                                                    <input type="text" placeholder="Enter account number" class="form-control" name="account_number"  required=""> 
-                                                </div>
-                                                <div class="form-group col-md-12 mb-3">
-                                                    <label for="amount">Account Name</label>
-                                                    <input type="text" placeholder="Enter account name" class="form-control" name="account_name"  required=""> 
-                                                </div>
-                                                
-                                                <div class="form-group col-md-12">
-                                                    <button type="submit" class="btn btn-sm btn-primary mt-2">Proceed to withdraw</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-xl-6 col-md-6 p-2">
-                                    <div class="card card-stats">
-                                        <div class="card-body">
-                                            <div class="card-title">
-                								<h5 class="mb-0">Withdrawal History</h5>
+                								<h5 class="mb-0">Wallet History</h5>
+                								<p class="text-muted">Wallet credit can be used to pay for your orders at checkout.</p>
                 								<div class="table-responsive">
                     								<table id="example" class="table table-striped table-bordered" style="width:100%">
                     									<thead>
                     										<tr>
                                                                 <th>S/N</th>
                     											<th>Amount(NGN)</th>
-                    											<th>Withdrawal Account</th>
-                    											<th>Bank</th>
-                    											<th>Account Name</th>
-                    											<th>Status</th>
+                    											<th>Details</th>
                     											<th>Date</th>
                     											
                     										</tr>
@@ -193,23 +122,11 @@
 															@php
 																$serial = 1;
 															@endphp
-															@forelse ($items as $item)
+															@foreach ($items as $item)
 																<tr>
 																	<td>{{$serial ++}}</td>
-																	<td>₦{{ number_format($item->amount,2, '.', ',') }}</td>
-																	<td>{{$item->account_number}}</td>
-																	<td>{{$item->bank}}</td>
-																	<td>{{$item->account_name}}</td>
-																	
-																	@if( $item->status == 0 )
-																		<td class="badge badge-success pending text-center mt-2"> Pending </td>
-																	@elseif ( $item->status == 1 )
-																		<td  class="badge badge-success processing mt-2"> Processing </td>
-																	@elseif ( $item->status == 2 )
-																		<td style="align-items: center"  class="mt-2 badge badge-success delivery">Paid</td>
-																	
-																	@endif
-																	 
+																	<td class="{{ $item->amount < 0 ? 'text-danger' : 'text-success' }}">{{ $item->amount < 0 ? '-' : '+' }}₦{{ number_format(abs((float) $item->amount), 2, '.', ',') }}</td>
+																	<td>{{ $item->amount < 0 ? 'Used on order '.$item->order_number : 'Wallet credit' }}</td>
 																	<td>
 																		@php							
 																			$date = \Carbon\Carbon::parse($item->created_at);							
@@ -217,12 +134,13 @@
 																		{{ $date->format('F j, Y H:i:s A') }}							
 																	</td>
 																</tr>
-															@empty
-																<p class="text-danger">No data found</p>
-															@endforelse
+															@endforeach
                     									   
                     									</tbody>
                     								</table>
+                    								@if ($items->isEmpty())
+                    									<p class="text-muted">No wallet activity yet.</p>
+                    								@endif
                     				            </div>
                 							</div>
                 						</div>

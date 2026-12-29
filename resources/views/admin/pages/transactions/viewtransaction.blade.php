@@ -92,6 +92,16 @@
                                             <input type="text" class="form-control" autocomplete="off"  value="₦{{ number_format($items->amount, 2, '.',',') }}" disabled/>
                                         </div>
 
+                                        @if ($items->wallet_amount > 0)
+                                            <div class="mb-3 col-3">
+                                                <label class="form-label">Wallet credit used</label>
+                                                <input type="text" class="form-control" autocomplete="off"  value="₦{{ number_format($items->wallet_amount - $items->wallet_shortfall, 2, '.',',') }}" disabled/>
+                                                @if ($items->wallet_shortfall > 0)
+                                                    <small class="text-danger">₦{{ number_format($items->wallet_shortfall, 2, '.',',') }} short: this credit had already been spent on another order.</small>
+                                                @endif
+                                            </div>
+                                        @endif
+
                                     </div>
 
 

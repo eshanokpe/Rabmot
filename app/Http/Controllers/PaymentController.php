@@ -11,6 +11,8 @@ use App\Models\ChangeOfOwnership;
 use App\Models\InternationalDriverLicense;
 use App\Models\DealerPlateNumber;
 use App\Models\VehiclePaperRenewal;
+use App\Services\Payments\CustomerWallet;
+use App\Services\Payments\OrderFulfilment;
 use App\Services\Payments\PaymentConfirmation;
 use App\Services\Payments\PaymentGatewayException;
 use App\Services\Payments\PaystackClient;
@@ -27,7 +29,7 @@ use Carbon\Carbon;
  */
 class PaymentController extends Controller
 {
-    public function initiatePayment(Request $request, PaystackClient $paystack)
+    public function initiatePayment(Request $request, PaystackClient $paystack, CustomerWallet $wallet, OrderFulfilment $fulfilment)
     {
         // Get data from request OR session (works for both GET and POST)
         $orderNo         = $request->input('orderNo')       ?? session('orderNo');
@@ -43,24 +45,75 @@ class PaymentController extends Controller
         $lagos_address   = $request->input('lagos_address') ?? session('lagos_address');
 
         // Validate required fields
-        if (!$orderNo || !$email || !$process_id || !$total) {
+        if (!$orderNo || !$email || !$process_id || $total === null || $total === '') {
             // Back to the checkout page, which can show this message (the home page can't).
             return redirect()->back()->with('error', 'Some payment details are missing. Please review your order and try again.');
         }
 
+        // E.g. a double click, or the form sent again from the browser's history.
+        if (Order::where('order_number', $orderNo)->where('process_id', $process_id)->where('status', 'paid')->exists()) {
+            return Auth::check()
+                ? redirect()->route('home.transactionHistory')->with('success', 'This order has already been paid.')
+                : redirect()->back()->with('error', 'This order has already been paid.');
+        }
+
         // The amount comes from the server's own figures, never from the form.
-        $amount = $this->chargeableAmount((string) $orderNo, $process_id, $total);
-        if ($amount === null) {
+        $orderTotal = $this->orderTotal((string) $orderNo, $process_id);
+        if ($orderTotal !== null && $orderTotal <= 0) {
+            return redirect()->back()->with('error', 'There is nothing to pay for this order.');
+        }
+        // Wallet credit is only offered on the signed-in customer's own checkout page.
+        $walletAmount = $orderTotal !== null && Auth::check() && $request->boolean('use_wallet_balance') && $this->isCheckoutOrder((string) $orderNo)
+            ? $wallet->creditFor(Auth::user(), $orderTotal)
+            : 0.0;
+        $amount = $orderTotal === null ? null : round($orderTotal - $walletAmount, 2);
+
+        // What the customer saw must be what we charge (their wallet balance may have changed since).
+        if ($amount === null || abs($amount - (float) str_replace(',', '', (string) $total)) >= 0.01) {
             Log::warning('Payment refused: amount does not match the order', ['order' => $orderNo, 'posted_total' => $total]);
             return redirect()->back()->with('error', 'Your order total has changed. Please review your order and try again.');
-        }
-        if ($amount <= 0) {
-            return redirect()->back()->with('error', 'There is nothing to pay for this order.');
         }
 
         $reference = PaystackClient::newReference();
         $payerType = Auth::check() ? PaymentModel::PAYER_USER : PaymentModel::PAYER_GUEST;
         $returnUrl = url()->previous();
+
+        $details = [
+            'process_id'        => $process_id,
+            'process_type'      => $process_type,
+            'paymentReference'  => $reference,
+            'payer_type'        => $payerType,
+            'payer_id'          => Auth::id(),
+            'full_name'         => $fullname,
+            'email'             => $email,
+            'orderNo'           => $orderNo,
+            'address'           => $address ?? '',
+            'location'          => $location ?? '',
+            'scan_email'        => $scan_email ?? '',
+            'lagos_address'     => $lagos_address ?? '',
+            'delivery_option'   => $delivery_option ?? '',
+            'amount'            => $amount,
+            'wallet_amount'     => $walletAmount,
+            'currency'          => config('paystack.currency', 'NGN'),
+            'status'            => PaymentModel::STATUS_PENDING,
+        ];
+
+        $sendInvoice = fn () => $this->sendInvoice((string) $orderNo, $fullname, $email, $process_id, $process_type, $orderTotal);
+
+        // Wallet credit covers the whole order: nothing to charge, so it is settled here and now.
+        if ($amount <= 0) {
+            $payment = PaymentModel::create($details + ['gateway' => PaymentModel::GATEWAY_WALLET]);
+            if (! $fulfilment->fulfil($payment, ['channel' => 'wallet', 'gateway_response' => 'Paid with wallet credit'])) {
+                $payment->update(['status' => PaymentModel::STATUS_FAILED, 'gateway_response' => 'Wallet credit no longer available, or order already paid']);
+
+                return redirect()->route('home.cart')->with('error', 'Your wallet balance has changed or this order has already been paid. Please check your transaction history before trying again.');
+            }
+            $sendInvoice();
+            session()->forget(['checkout_amount', 'payment_return_url']);
+            Cart::destroy();
+
+            return redirect()->route('home.transactionHistory')->with('success', 'Your order has been paid from your wallet. Thank you! Your application is now being processed.');
+        }
 
         try {
             $checkout = $paystack->initialize($email, $amount, $reference, route('payment.callback'), [
@@ -75,27 +128,17 @@ class PaymentController extends Controller
             return redirect()->back()->with('error', 'We could not start your payment right now. Please try again in a few minutes.');
         }
 
-        PaymentModel::create([
-            'process_id'        => $process_id,
-            'process_type'      => $process_type,
-            'paymentReference'  => $reference,
-            'gateway'           => 'paystack',
-            'payer_type'        => $payerType,
-            'payer_id'          => Auth::id(),
-            'full_name'         => $fullname,
-            'email'             => $email,
-            'orderNo'           => $orderNo,
-            'address'           => $address ?? '',
-            'location'          => $location ?? '',
-            'scan_email'        => $scan_email ?? '',
-            'lagos_address'     => $lagos_address ?? '',
-            'delivery_option'   => $delivery_option ?? '',
-            'amount'            => $amount,
-            'currency'          => config('paystack.currency', 'NGN'),
-            'status'            => PaymentModel::STATUS_PENDING,
-        ]);
+        PaymentModel::create($details + ['gateway' => PaymentModel::GATEWAY_PAYSTACK]);
         session(['payment_return_url' => $returnUrl]);
 
+        $sendInvoice();
+
+        return redirect()->away($checkout['authorization_url']);
+    }
+
+    /** Emails the invoice for the order's full value. A failed email never stops a payment. */
+    private function sendInvoice(string $orderNo, ?string $fullname, string $email, string $process_id, ?string $process_type, float $orderTotal): void
+    {
         // Get phone safely (only if logged in)
         $phone = Auth::check() ? Auth::user()->phone : '';
 
@@ -115,8 +158,8 @@ class PaymentController extends Controller
                 ? Cart::content()
                 : collect([(object)[
                     'name'     => $process_type,
-                    'price'    => $amount,
-                    'subtotal' => $amount,
+                    'price'    => $orderTotal,
+                    'subtotal' => $orderTotal,
                     'model'    => $application,
                 ]]);
 
@@ -127,7 +170,7 @@ class PaymentController extends Controller
                 $phone,
                 [],
                 $invoiceItems,
-                $amount,
+                $orderTotal,
                 $invoiceNumber,
                 Carbon::now()->format('M d, Y'),
                 $application
@@ -135,8 +178,6 @@ class PaymentController extends Controller
         } catch (\Throwable $e) {
             Log::warning('Invoice email failed: ' . $e->getMessage());
         }
-
-        return redirect()->away($checkout['authorization_url']);
     }
 
     /** Paystack sends the customer back here with ?reference=...; the payment is checked with Paystack itself. */
@@ -161,32 +202,24 @@ class PaymentController extends Controller
     }
 
     /**
-     * What to charge for this order, from the server's own figures: the total the checkout page
-     * showed (or that total less the customer's wallet balance, if they ticked "use wallet"), or
-     * for a homepage application the order it created. Null if the submitted total matches none.
+     * What this order costs, from the server's own figures: the total the checkout page showed, or
+     * for a homepage application the order it created. Null if there is no such order.
      */
-    private function chargeableAmount(string $orderNo, ?string $processId, $submittedTotal): ?float
+    private function orderTotal(string $orderNo, ?string $processId): ?float
     {
-        $submitted = (float) str_replace(',', '', (string) $submittedTotal);
+        $total = $this->isCheckoutOrder($orderNo)
+            ? session('checkout_amount')['total']
+            : Order::where('order_number', $orderNo)->where('process_id', $processId)->value('total');
+
+        return $total === null ? null : round((float) $total, 2);
+    }
+
+    /** Whether this is the order the customer's checkout page last showed. */
+    private function isCheckoutOrder(string $orderNo): bool
+    {
         $checkout = session('checkout_amount');
 
-        if (is_array($checkout) && (string) ($checkout['order'] ?? '') === $orderNo) {
-            $allowed = [(float) $checkout['total'], max(0, (float) $checkout['total'] - (float) ($checkout['wallet'] ?? 0))];
-        } else {
-            $orderTotal = Order::where('order_number', $orderNo)->where('process_id', $processId)->value('total');
-            if ($orderTotal === null) {
-                return null;
-            }
-            $allowed = [(float) $orderTotal];
-        }
-
-        foreach ($allowed as $amount) {
-            if (abs($amount - $submitted) < 0.01) {
-                return round($amount, 2);
-            }
-        }
-
-        return null;
+        return is_array($checkout) && (string) ($checkout['order'] ?? '') === $orderNo;
     }
 
     /**

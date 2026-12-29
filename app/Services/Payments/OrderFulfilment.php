@@ -30,8 +30,8 @@ use Illuminate\Support\Str;
 
 /**
  * Records a payment the gateway has confirmed: marks the order and its applications paid, adds
- * them to the admin order queue (process history), and for agents credits the self-rebate and the
- * referrer's commission. Runs once per payment, however many times it is called (row lock).
+ * them to the admin order queue (process history), takes any wallet credit the customer used, and
+ * for agents credits the self-rebate and the referrer's commission. Runs once per payment, however many times it is called (row lock).
  * Everything comes from the database, not the browser session, so the webhook can run it too.
  * Emails go out after the records are saved; a failed email never undoes a payment.
  */
@@ -43,9 +43,15 @@ class OrderFulfilment
     /** @var array<int, callable> sent after the transaction commits */
     private array $mail = [];
 
-    public function __construct(private AgentReferralCommissionService $commissions) {}
+    public function __construct(
+        private AgentReferralCommissionService $commissions,
+        private CustomerWallet $wallet,
+    ) {}
 
-    /** True if this call recorded the payment, false if it had already been recorded. */
+    /**
+     * True if this call recorded the payment, false if it had already been recorded (or, for an
+     * order paid entirely from the wallet, if the credit is gone or the order is already paid).
+     */
     public function fulfil(PaymentModel $payment, array $transaction): bool
     {
         $this->mail = [];
@@ -53,6 +59,9 @@ class OrderFulfilment
         $recorded = DB::transaction(function () use ($payment, $transaction) {
             $locked = PaymentModel::whereKey($payment->getKey())->lockForUpdate()->first();
             if (! $locked || $locked->isSuccessful()) {
+                return false;
+            }
+            if ($locked->gateway === PaymentModel::GATEWAY_WALLET && ! $this->wallet->canPayInFull($locked)) {
                 return false;
             }
 
@@ -68,6 +77,7 @@ class OrderFulfilment
             if ($locked->payer_type === PaymentModel::PAYER_AGENT) {
                 $this->fulfilAgentOrder($locked);
             } else {
+                $this->wallet->debit($locked);
                 $this->fulfilCustomerOrder($locked);
             }
 
@@ -97,7 +107,8 @@ class OrderFulfilment
             'process_number' => $payment->orderNo,
             'process_id' => $payment->process_id,
             'process_type' => $payment->process_type,
-            'totalamount' => $payment->amount,
+            // The order's full value, including any part paid with wallet credit.
+            'totalamount' => round((float) $payment->amount + (float) $payment->wallet_amount, 2),
             'location' => $payment->location,
             'lagos_address' => $payment->lagos_address,
             'address' => $payment->address,

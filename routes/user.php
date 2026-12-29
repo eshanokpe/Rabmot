@@ -147,7 +147,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('post/changeofOwnership', [AddVehicleOwnershipController::class, 'postchangeofownership'])->name('home.postchangeofownership');
 
     Route::get('home/wallet', [WalletController::class, 'index'])->name('home.wallet'); 
-    Route::post('home/createWallet', [WalletController::class, 'createWallet'])->name('home.createWallet');
     Route::post('home/apply-promo-code', [PromoCodeController::class, 'applyPromoCode'])->name('applyPromoCode');
     Route::get('home/referral-details', [ReferralController::class, 'index'])->name('home.referralDetails');
     

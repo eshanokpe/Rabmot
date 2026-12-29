@@ -7,8 +7,8 @@ use App\Models\VehiclePaperRenewal;
 use App\Models\DriverLicenseRenewal;
 use App\Models\NewDriverLicense;
 use App\Models\InternationalDriverLicense;
-use App\Models\Wallet;
 use App\Models\Order;
+use App\Services\Payments\CustomerWallet;
 use Auth;
 use Cart;
 
@@ -16,7 +16,7 @@ class CheckoutController extends Controller
 {
     
 
-    public function index(){
+    public function index(CustomerWallet $wallet){
         
         //Revert cart data
         $cartItems = Cart::content();
@@ -70,20 +70,18 @@ class CheckoutController extends Controller
             $cartTotal = (float) Cart::total(2, '.', '');
             $totalToDisplay = session('new_total') ? (float) session('new_total') : $cartTotal;
 
-            $walletBalance = Wallet::where('user_id', $id)
-            ->where('userType', 'user')
-            ->where('user_email', $email)->sum('amount');  
+            $walletBalance = $wallet->balance(Auth::user());
+            $walletCredit = $wallet->creditFor(Auth::user(), $totalToDisplay);
 
-            // What payment may charge for this order: the total shown here, or that total less the
-            // wallet balance if the customer ticks "use wallet" (PaymentController::chargeableAmount).
-            session(['checkout_amount' => ['order' => $orderNumber, 'total' => $totalToDisplay, 'wallet' => (float) $walletBalance]]);
+            // The order's total. PaymentController works out any wallet credit again when the customer pays.
+            session(['checkout_amount' => ['order' => $orderNumber, 'total' => $totalToDisplay]]);
             //  dd($newdriverlicense);
             return view('user.pages.checkout', compact(
                 'fullname', 'email', 
                 'cartItems', 'orderNumber', 
                 'newdriverlicense', 'driverlicenserenewal', 
                 'changeofownership', 'dealerplatenumber',
-                'vehiclerenewal', 'vehicleregistration', 'internationalDL', 'walletBalance',
+                'vehiclerenewal', 'vehicleregistration', 'internationalDL', 'walletBalance', 'walletCredit',
                 'totalToDisplay'
             ));
         } catch (\Exception $e) {
