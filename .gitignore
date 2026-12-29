@@ -19,3 +19,6 @@ yarn-error.log
 /.vscode
 .DS_Store
 /public/seerbit.log
+
+# Customer and agent uploads (IDs, passport photos, vehicle papers): never commit
+/public/documents/
