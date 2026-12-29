@@ -4,11 +4,8 @@
         <div class="text-center mb-12 md:mb-16">
             <span class="inline-block text-black-500 font-semibold text-sm uppercase tracking-wider mb-2">Testimonials</span>
             <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold" style="color: #142444;">
-                What Our <span class="text-black-500">Clients Say</span>
+                Don't Take Our Word for It
             </h2>
-            <p class="text-gray-600 text-base sm:text-lg mt-4 max-w-2xl mx-auto">
-                Real reviews from real people who have used our services
-            </p>
             <div class="w-24 h-1 mx-auto mt-4 rounded-full" style="background: linear-gradient(90deg, #142444, #808080);"></div>
         </div>
 

@@ -55,11 +55,6 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('community') }}" class="text-gray-300 hover:text-yellow-500 transition-colors duration-300 text-sm">
-                                Community
-                            </a>
-                        </li>
-                        <li>
                             <a href="{{ route('faq') }}" class="text-gray-300 hover:text-yellow-500 transition-colors duration-300 text-sm">
                                 FAQ
                             </a>

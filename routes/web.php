@@ -52,7 +52,8 @@ Route::get('/pricing', [PriceController::class, 'pricing'])->name('pricing');
 Route::get('/processpapers', [FrontendController::class, 'processpapers'])->name('processpapers');
 Route::get('/contactus', [FrontendController::class, 'contactus'])->name('contactus');
 Route::post('/formcontactus', [FrontendController::class, 'submitForm'])->name('contactus.form'); 
-Route::get('/community', [FrontendController::class, 'community'])->name('community');
+// Community page retired: send old links and bookmarks to the homepage.
+Route::get('/community', fn () => redirect(url('/'), 301))->name('community');
 Route::get('/faq', [FrontendController::class, 'faq'])->name('faq');
 Route::get('/aboutus', [FrontendController::class, 'aboutus'])->name('aboutus');
 Route::get('/policy', [FrontendController::class, 'policy'])->name('policy');
