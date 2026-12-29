@@ -96,7 +96,7 @@ class AdminProcessDocument extends Controller
       $items = ProcessHistory::find(decrypt($id));
       return view('admin.pages.processHistory.processed.viewProcessPaper', compact('items'));
    }
-
+ 
    public function updateProcessPaperStatus(Request $request, $id){
       $request->validate([
          'status' => 'required|in:0,1,2,3,4',

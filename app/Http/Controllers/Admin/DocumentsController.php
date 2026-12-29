@@ -61,7 +61,7 @@ class DocumentsController extends Controller
         ];
 
         // Tabs, search and pagination swap just the table in place
-        if ($request->ajax()) {
+        if ($request->ajax()) { 
             return view('admin.pages.documents._table', $data);
         }
 

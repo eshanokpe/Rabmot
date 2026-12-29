@@ -132,7 +132,7 @@
                                     <label class="form-label required">Phone Number</label>
                                     <input type="tel" name="phone_no" class="form-control @error('phone_no') is-invalid @enderror" value="{{ old('phone_no') }}" autocomplete="off">
                                     @error('phone_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                </div>
+                                </div> 
                                 <div class="mb-3 col-6 col-md-4 col-lg-3">
                                     <label class="form-label required">State</label>
                                     <select name="location" class="form-select @error('location') is-invalid @enderror" required>

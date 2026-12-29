@@ -48,7 +48,7 @@
                         <button type="submit" class="btn btn-outline-primary">Search</button>
                     </form>
                 </div>
-                <div id="document-table">
+                <div id="document-table"> 
                     @include('admin.pages.documents._table')
                 </div>
             </div>
