@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Records agent orders whose Seerbit payment succeeded but whose payment callback failed before
+ * Records agent orders whose payment succeeded but whose payment callback failed before
  * saving the order (the old users foreign key on process_histories / wallet_payments). For each
  * such order item it creates what the callback would have created:
  *   - the process_histories row (status 0, Pending), so the order shows in the admin order queue
@@ -20,7 +20,8 @@ use Illuminate\Support\Facades\DB;
  *   - the referral commission for the agent who referred them (if any, at the referrer's current rate)
  * and marks the service record paid. No emails are sent.
  *
- * Dry run by default. Verify the payments in the Seerbit dashboard, then run with --apply,
+ * Dry run by default. Verify the payments in the gateway's dashboard (Paystack; Seerbit for
+ * payments before the switch), then run with --apply,
  * ideally limited with --order to the orders you checked.
  */
 class BackfillUnrecordedAgentOrders extends Command
@@ -31,8 +32,8 @@ class BackfillUnrecordedAgentOrders extends Command
 
     protected $description = 'Record paid agent orders whose payment callback failed to save them';
 
-    /** Same rate the agent payment callback uses for the self-rebate. */
-    private const SELF_REBATE_RATE = 0.07;
+    /** Same rate the agent payment uses for the self-rebate. */
+    private const SELF_REBATE_RATE = \App\Services\Payments\OrderFulfilment::AGENT_SELF_REBATE_RATE;
 
     public function handle(): int
     {
@@ -44,11 +45,11 @@ class BackfillUnrecordedAgentOrders extends Command
             return self::SUCCESS;
         }
 
-        // Without a successful Seerbit payment record we cannot be sure the money arrived.
+        // Without a successful payment record we cannot be sure the money arrived.
         [$ready, $review] = $rows->partition(fn ($r) => $r->payment_id !== null);
 
         if ($review->isNotEmpty()) {
-            $this->warn('Skipped: marked paid but no successful Seerbit payment on record. Check these by hand:');
+            $this->warn('Skipped: marked paid but no successful payment on record. Check these by hand:');
             $this->table(['Order', 'Agent', 'Process ID', 'Product', 'Item total'], $review->map(fn ($r) => [
                 $r->order_number, "{$r->agent_id} {$r->agent_name}", $r->process_id, $r->product_name, number_format($r->total, 2),
             ]));
@@ -61,15 +62,15 @@ class BackfillUnrecordedAgentOrders extends Command
 
         $this->line($apply ? 'Recording:' : 'Would record (dry run, nothing is written):');
         $this->table(
-            ['Order', 'Agent', 'Process ID', 'Product', 'Item total', 'Seerbit ref', 'Paid at'],
+            ['Order', 'Agent', 'Process ID', 'Product', 'Item total', 'Gateway / ref', 'Paid at'],
             $ready->map(fn ($r) => [
                 $r->order_number, "{$r->agent_id} {$r->agent_name}", $r->process_id, $r->product_name,
-                number_format($r->total, 2), $r->seerbit_reference, $r->paid_at,
+                number_format($r->total, 2), trim(($r->gateway ?? '') . ' ' . $r->payment_reference), $r->paid_at,
             ])
         );
 
         if (!$apply) {
-            $this->line('Verify these payments in Seerbit, then re-run with --apply (and --order=... to limit it).');
+            $this->line('Verify these payments with the gateway, then re-run with --apply (and --order=... to limit it).');
             return self::SUCCESS;
         }
 
@@ -108,7 +109,7 @@ class BackfillUnrecordedAgentOrders extends Command
                 'o.id as order_id', 'o.order_number', 'o.user_id as agent_id', 'o.user_email', 'o.owner_id',
                 'o.process_id', 'o.product_name', 'o.total', 'o.created_at as ordered_at',
                 'a.fullname as agent_name', 'a.email as agent_email',
-                'p.id as payment_id', 'p.paymentReference as seerbit_reference', 'p.updated_at as paid_at',
+                'p.id as payment_id', 'p.paymentReference as payment_reference', 'p.gateway', 'p.updated_at as paid_at',
                 'p.location', 'p.lagos_address', 'p.address', 'p.delivery_option', 'p.scan_email',
             ]);
 
@@ -137,7 +138,7 @@ class BackfillUnrecordedAgentOrders extends Command
         $email = $row->agent_email ?: $row->user_email;
         $when = $row->paid_at ?: $row->ordered_at;
 
-        // Same fields the agent payment callback writes (Agent\PaymentController).
+        // Same fields the agent payment writes (App\Services\Payments\OrderFulfilment).
         $history = new ProcessHistory([
             'user_id' => $agent->id,
             'owner_id' => $model->owner_id ?? $row->owner_id,

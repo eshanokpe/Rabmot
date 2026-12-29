@@ -425,6 +425,7 @@
                                     <div class="col-12 " text-center>
                                         <center>  
                                             <button type="submit" class="btn btn-primary px-5 text-center" >Make Payment</button>
+                                            <p class="text-muted small mt-2 mb-0"><i class="bx bx-shield-quarter"></i> You will be taken to Paystack to pay securely. Rabmot never sees your card details.</p>
                                         </center>
                                     </div>
                                 </form>

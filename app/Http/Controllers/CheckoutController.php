@@ -24,7 +24,10 @@ class CheckoutController extends Controller
          return redirect()->route('home.cart')->with('error', 'Your cart is Empty. Add Items to process to checkout.');
         } 
        
-        $orderNumber = str_pad(mt_rand(1,999999), 6, '0', STR_PAD_LEFT);
+        // A number no earlier order has used, so payments and order items always match up.
+        do {
+            $orderNumber = str_pad(random_int(1, 999999), 6, '0', STR_PAD_LEFT);
+        } while (Order::where('order_number', $orderNumber)->exists());
         $id = Auth::user()->id;
         $email = Auth::user()->email;
         $fullname = Auth::user()->fullname;
@@ -70,6 +73,10 @@ class CheckoutController extends Controller
             $walletBalance = Wallet::where('user_id', $id)
             ->where('userType', 'user')
             ->where('user_email', $email)->sum('amount');  
+
+            // What payment may charge for this order: the total shown here, or that total less the
+            // wallet balance if the customer ticks "use wallet" (PaymentController::chargeableAmount).
+            session(['checkout_amount' => ['order' => $orderNumber, 'total' => $totalToDisplay, 'wallet' => (float) $walletBalance]]);
             //  dd($newdriverlicense);
             return view('user.pages.checkout', compact(
                 'fullname', 'email', 

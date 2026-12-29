@@ -117,7 +117,7 @@ Route::prefix('agent')->group(function () {
 
         //Payment
         Route::post('payment', [PaymentController::class, 'initiatePayment'])->name('agent.payment.initiate');
-        Route::get('payment_callbackSeerbit', [PaymentController::class, 'handleGatewayCallbackSeerbit'])->name('agent.payment');
+        Route::get('payment/callback', [PaymentController::class, 'handleGatewayCallback'])->name('agent.payment.callback');
         
         //wallet
         Route::get('/wallet', [WalletController::class, 'index'])->name('agent.wallet');

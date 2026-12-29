@@ -391,6 +391,10 @@
                                         <i class="bx bx-lock-alt mr-2"></i>
                                         Make Payment
                                     </button>
+                                    <p class="mt-3 text-xs text-gray-500">
+                                        <i class="bx bx-shield-quarter mr-1"></i>
+                                        You will be taken to Paystack to pay securely. Rabmot never sees your card details.
+                                    </p>
                                 </div>
                             </form>
                         </div>

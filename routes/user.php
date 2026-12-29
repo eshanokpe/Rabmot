@@ -102,7 +102,6 @@ Route::middleware(['auth'])->group(function () {
         Route::get('checkout', [CheckoutController::class, 'index'])->name('home.checkout');
         //Payment  
         Route::post('payment', [PaymentController::class, 'initiatePayment'])->name('home.payment.initiate');
-        Route::get('payment_callbackSeerbit', [PaymentController::class, 'handleGatewayCallbackSeerbit'])->name('home.payment');
         Route::get('/application/success', [PaymentController::class, 'success'])
             ->name('application.success');
 

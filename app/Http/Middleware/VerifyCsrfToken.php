@@ -13,5 +13,7 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         '/logout',
+        // Paystack's server cannot send a CSRF token; the webhook checks Paystack's signature instead.
+        'payment/paystack/webhook',
     ];
 }

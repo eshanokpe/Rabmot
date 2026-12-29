@@ -21,7 +21,10 @@ class CheckoutController extends Controller
          return redirect()->route('agent.cart')->with('error', 'Your cart is Empty. Add Items to process to checkout.');
         }
        
-        $orderNumber = str_pad(mt_rand(1,999999), 6, '0', STR_PAD_LEFT);
+        // A number no earlier order has used, so payments and order items always match up.
+        do {
+            $orderNumber = str_pad(random_int(1, 999999), 6, '0', STR_PAD_LEFT);
+        } while (Order::where('order_number', $orderNumber)->exists());
         $user = Auth::guard('agent')->user();
         $id = $user->id;
         $email = $user->email;
@@ -65,6 +68,12 @@ class CheckoutController extends Controller
                 $internationalDL = InternationalDriverLicense::where('process_id', $items->model->process_id)->first();
             }
             
+            // What payment may charge for this order: the promo total if one was just applied,
+            // otherwise the cart total (the same figure the checkout page shows).
+            $cartTotal = (float) preg_replace('/[^\d.]/', '', Cart::total());
+            $totalToDisplay = session('new_total') ? (float) session('new_total') : $cartTotal;
+            session(['checkout_amount' => ['order' => $orderNumber, 'total' => $totalToDisplay, 'wallet' => 0]]);
+
             return view('agent.pages.checkout', compact(
                 'user',
                 'fullname', 'email', 

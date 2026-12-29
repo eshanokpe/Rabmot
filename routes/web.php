@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\MailController;
 use App\Http\Controllers\ProductsController;
 use App\Livewire\Auth\Login;
@@ -92,8 +93,13 @@ Route::post('/get-internationaDriverLicense/price', [PriceController::class, 'ge
 Route::get('/payment/initiate', [PaymentController::class, 'initiatePayment'])
     ->name('payment.initiate');
 
-Route::get('/payment/callback', [PaymentController::class, 'handleGatewayCallbackSeerbit'])
-    ->name('home.payment');
+// Paystack sends customers and guests back here; the payment is verified with Paystack itself.
+Route::get('/payment/callback', [PaymentController::class, 'handleGatewayCallback'])
+    ->name('payment.callback');
+
+// Paystack server-to-server notifications (signature checked; CSRF exempt in VerifyCsrfToken).
+Route::post('/payment/paystack/webhook', PaystackWebhookController::class)
+    ->name('payment.paystack.webhook');
 
 Route::get('/application/success', [PaymentController::class, 'success'])
     ->name('application.success');
